@@ -1,0 +1,3 @@
+- Naujas meniu „Filmas“: įkelkite filmą, pamatykite visus jame esančius subtitrus ir po vieną juos atsisiųskite arba išverskite.
+- Skaitomi .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg ir .avi filmai, taip pat teletekstas ir skaitmeninės televizijos subtitrai.
+- Programa pati patikrina, ar yra nauja versija, ir atnaujina tik jums leidus.

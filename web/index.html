@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visų subtitrų vertėjas</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/font.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="menubar" role="menubar"></header>
+<main>
+  <aside>
+    <section class="field">
+      <label for="from" data-t="from"></label>
+      <select id="from"></select>
+    </section>
+    <section class="field">
+      <span class="label" data-t="translator"></span>
+      <button id="engineBtn" class="picker"><span id="engineName"></span><span id="engineMode" class="badge"></span></button>
+    </section>
+    <section class="targets">
+      <div class="row"><label for="find" data-t="to"></label><span id="count" class="count"></span></div>
+      <input id="find" type="search" autocomplete="off" spellcheck="false">
+      <div class="row links"><button id="selAll" class="link" data-t="all"></button><button id="selNone" class="link" data-t="none"></button></div>
+      <div id="langs" class="langs"></div>
+    </section>
+    <button id="go" class="go"></button>
+  </aside>
+  <div class="work">
+    <section id="screen" class="screen">
+      <div id="empty" class="empty">
+        <p class="sub1" data-t="dropSub"></p>
+        <p class="sub2" data-t="drop"></p>
+        <div class="pick">
+          <button id="choose" class="btn onscreen" data-t="choose"></button>
+          <button id="filmBtn" class="btn onscreen film" data-t="filmBtn"></button>
+        </div>
+        <p class="sub1 small" data-t="filmHint"></p>
+      </div>
+      <div id="show" class="show" hidden>
+        <div class="meta"><span id="fname"></span><span id="ftime"></span></div>
+        <div class="subs"><canvas id="pic" hidden></canvas><p id="s1" class="sub1" dir="auto"></p><p id="s2" class="sub2" dir="auto"></p></div>
+        <canvas id="line" tabindex="0" aria-label="timeline"></canvas>
+      </div>
+    </section>
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <div id="notice" class="notice" hidden></div>
+    <section id="table" class="table"></section>
+    <footer id="foot"><span id="cues"></span><span class="enc" id="encBox" hidden><label for="enc" data-t="encoding"></label> <select id="enc"></select></span><span class="enc" id="fpsBox" hidden><label for="fps" data-t="fps"></label> <select id="fps"></select></span><span class="grow"></span>
+      <button id="saveSrc" class="btn" data-t="saveSrc" hidden></button><button id="saveOne" class="btn" data-t="save" hidden></button><button id="saveAll" class="btn" data-t="saveAll" hidden></button></footer>
+  </div>
+</main>
+<div id="dropveil" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="file" type="file" multiple hidden>
+<input id="film" type="file" multiple hidden accept="video/*,.mkv,.mks,.mk3d,.webm,.mp4,.m4v,.mov,.3gp,.ts,.m2ts,.mts,.m2t,.tp,.trp,.vob,.mpg,.mpeg,.evo,.avi,.divx,.wmv,.flv,.ogm,.ogv">
+<script type="module" src="/app.js"></script>
+</body>
+</html>

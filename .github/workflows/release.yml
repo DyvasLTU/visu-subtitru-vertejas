@@ -1,0 +1,34 @@
+# When the number in VERSION changes, this builds the program and prepares a DRAFT release.
+# Users get the update only after the owner checks the draft and presses "Publish release".
+name: Nauja versija
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.27.x
+          cache: false
+      - run: go vet . && go test ./...
+      - run: go run ./tools/build
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(tr -d '[:space:]' < VERSION)"
+          gh release create "$v" dist/*.zip --draft --target "$GITHUB_SHA" --title "Visų subtitrų vertėjas ${v#v}" --notes-file NAUJIENOS.md
+          # Tells the owner (GitHub also sends an email) that an update waits for a check.
+          gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title "Patikrinkite naujinimą ${v#v}" --body "@$GITHUB_REPOSITORY_OWNER, paruoštas ${v#v} versijos juodraštis: https://github.com/$GITHUB_REPOSITORY/releases
+
+          1. Atsisiųskite savo sistemos failą ir patikrinkite programą.
+          2. Jei viskas gerai, prie juodraščio spauskite pieštuką (Edit) ir **Publish release**. Tik tada naudotojai gaus pranešimą apie naujinimą.
+          3. Jei ne, juodraštį ištrinkite. Naudotojai nieko nematys."

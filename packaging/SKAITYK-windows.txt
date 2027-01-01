@@ -1,0 +1,70 @@
+Visų subtitrų vertėjas {VERSION}
+Sukūrė Dovilis Malinauskas
+
+Paleidimas (Windows 10 ar naujesnė):
+1. Išskleiskite visą ZIP failą.
+2. Atidarykite Visu-subtitru-vertejas.exe.
+Programa nepasirašyta skaitmeniniu parašu, todėl „Windows“ gali parodyti įspėjimą.
+Jei failą gavote iš patikimo šaltinio: „Daugiau informacijos“, tada „Vis tiek vykdyti“.
+
+Kaip versti:
+1. Įmeskite subtitrų failą į langą. DVD subtitrams (.idx ir .sub) pažymėkite abu failus kartu.
+   Jei subtitrai yra paveikslėliai, pasirinkite jų kalbą ir palaukite, kol programa perskaitys tekstą.
+2. Meniu „Vertėjas“ pasirinkite vertėją: nemokamai arba PRO su API raktu.
+3. Pažymėkite kalbas ir spauskite „Versti“.
+4. Spauskite „Įrašyti šią kalbą“ arba „Įrašyti visas į ZIP“.
+
+Subtitrai iš filmo:
+1. Spauskite „Įkelti filmą“ (arba meniu „Filmas“) ir pasirinkite filmą.
+   Skaitomi .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg, .avi ir kiti filmai.
+2. Lange matysite visus filme esančius subtitrus. Prie norimų spauskite „Atsisiųsti“ arba „Versti“.
+   Paveikslėlių subtitrams pirmiausia parinkite, kokia kalba juose parašyta.
+Filmas niekur nesiunčiamas. Jei tekstas yra vaizdo dalis, jo išimti negalima.
+
+Naujinimai:
+Paleista programa patikrina, ar yra nauja versija, ir paklausia, ar leidžiate atnaujinti.
+Be jūsų leidimo niekas neatsisiunčiama. Jei pasirinksite „Vėliau“, kitą kartą programa vėl primins.
+
+Programos langui reikia „Edge“, „Chrome“, „Brave“ arba „Chromium“.
+Jei jų nėra, programa atsidaro numatytojoje naršyklėje.
+Paveikslėlių skaitymas veikia šiame kompiuteryje. Anglų, lietuvių, rusų, lenkų ir vokiečių
+kalbos jau įdėtos, kitų kalbų duomenys vieną kartą atsisiunčiami iš interneto.
+Visi palaikomi formatai: meniu „Pagalba“ > „Palaikomi formatai“.
+Verčiami tekstai siunčiami pasirinktam vertėjui (išskyrus vertėjus šiame kompiuteryje).
+API raktai saugomi tik jūsų kompiuteryje, nustatymų faile: %AppData%\SRT-Vertejas
+
+
+All Subtitles Translator {VERSION}
+Created by Dovilis Malinauskas
+
+Setup (Windows 10 or later):
+1. Extract the entire ZIP file.
+2. Open Visu-subtitru-vertejas.exe.
+The programme is not digitally signed, so Windows may display a warning.
+If you received the file from a trusted source: click ‘More info’, then ‘Run anyway’.
+
+How to translate:
+1. Drag and drop the subtitle file into the window. For DVD subtitles (.idx and .sub), select both files together.
+   If the subtitles are images, select their language and wait for the programme to read the text.
+2. In the ‘Translator’ menu, select a translator: free or PRO with an API key.
+3. Select the languages and click ‘Translate’.
+4. Click ‘Save this language’ or ‘Save all to ZIP’.
+
+Subtitles from a film:
+1. Click ‘Load a film’ (or use the ‘Film’ menu) and choose a film.
+   .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg, .avi and other films are supported.
+2. The window lists all subtitles inside the film. Click ‘Download’ or ‘Translate’ next to the ones you want.
+   For picture subtitles, first choose the language written in them.
+The film is not sent anywhere. Text that is part of the picture cannot be taken out.
+
+Updates:
+When it starts, the programme checks for a new version and asks whether you allow the update.
+Nothing is downloaded without your permission. If you choose ‘Later’, the programme will remind you next time.
+
+The programme requires ‘Edge’, ‘Chrome’, ‘Brave’ or ‘Chromium’ to run.
+If these are not available, the programme will open in your default browser.
+Image recognition works on this computer. English, Lithuanian, Russian, Polish and German
+are already included; data for other languages is downloaded from the internet once.
+All supported formats: ‘Help’ menu > ‘Supported formats’.
+Texts to be translated are sent to the selected translator (except for translators on this computer).
+API keys are stored only on your computer, in the settings file: %AppData%\SRT-Vertejas
