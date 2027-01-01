@@ -13,7 +13,7 @@ Kaip versti:
 4. Spauskite „Įrašyti šią kalbą“ arba „Įrašyti visas į ZIP“.
 
 Subtitrai iš filmo:
-1. Spauskite „Įkelti filmą“ (arba meniu „Filmas“) ir pasirinkite filmą.
+1. Kairėje viršuje spauskite „Ištraukti subtitrus iš filmo“ ir pasirinkite filmą.
    Skaitomi .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg, .avi ir kiti filmai.
 2. Lange matysite visus filme esančius subtitrus. Prie norimų spauskite „Atsisiųsti“ arba „Versti“.
    Paveikslėlių subtitrams pirmiausia parinkite, kokia kalba juose parašyta.
@@ -47,7 +47,7 @@ How to translate:
 4. Click ‘Save this language’ or ‘Save all to ZIP’.
 
 Subtitles from a film:
-1. Click ‘Load a film’ (or use the ‘Film’ menu) and choose a film.
+1. Click ‘Extract subtitles from a film’ at the top left and choose a film.
    .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg, .avi and other films are supported.
 2. The window lists all subtitles inside the film. Click ‘Download’ or ‘Translate’ next to the ones you want.
    For picture subtitles, first choose the language written in them.

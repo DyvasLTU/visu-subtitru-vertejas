@@ -13,6 +13,10 @@
 <header id="menubar" role="menubar"></header>
 <main>
   <aside>
+    <section class="film-box">
+      <button id="filmGet" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></svg><span data-t="filmGet"></span></button>
+      <button id="filmList" class="link" data-t="filmList" hidden></button>
+    </section>
     <section class="field">
       <label for="from" data-t="from"></label>
       <select id="from"></select>
@@ -36,7 +40,7 @@
         <p class="sub2" data-t="drop"></p>
         <div class="pick">
           <button id="choose" class="btn onscreen" data-t="choose"></button>
-          <button id="filmBtn" class="btn onscreen film" data-t="filmBtn"></button>
+          <button id="filmBtn" class="btn onscreen film" data-t="filmGet"></button>
         </div>
         <p class="sub1 small" data-t="filmHint"></p>
       </div>

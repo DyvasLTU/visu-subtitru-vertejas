@@ -137,8 +137,7 @@ function drawMenu() {
   const hr = () => el('hr');
   const ready = () => active && results.get(active)?.texts.some(Boolean);
   const menus = {
-    file: () => [item(T.open, () => $('file').click(), { note: 'Ctrl+O' }), hr(), item(T.save, saveOne, { off: !ready(), note: 'Ctrl+S' }), item(T.saveAll, saveAll, { off: !finished().length }), item(T.saveSrc, saveSrc, { off: !doc || unread().length > 0 }), hr(), item(T.quit, quit)],
-    film: () => [item(T.filmOpen, () => $('film').click()), item(T.filmList, filmDialog, { off: !film })],
+    file: () => [item(T.open, () => $('file').click(), { note: 'Ctrl+O' }), item(T.filmGet + '…', () => $('film').click()), hr(), item(T.save, saveOne, { off: !ready(), note: 'Ctrl+S' }), item(T.saveAll, saveAll, { off: !finished().length }), item(T.saveSrc, saveSrc, { off: !doc || unread().length > 0 }), hr(), item(T.quit, quit)],
     translator: () => ['mt', 'ai', 'local'].flatMap(g => [el('h4', {}, T[{ mt: 'groupMt', ai: 'groupAi', local: 'groupLocal' }[g]]),
       ...engines.filter(e => e.group === g).map(e => item(e.name, () => engineDialog(e), { on: e === engine, note: [...new Set(e.modes.map(m => m.id === 'pro' ? T.pro : T.free))].join(' / ') }))]),
     language: () => {
@@ -406,7 +405,8 @@ async function loadFilm(files, kind, mine) {
   } catch (x) { if (x.name === 'AbortError') return; d.onclose = null; d.close(); return toast(x.message, 8000); }
   if (stop || mine !== opening) return;
   film = { name: main.name, format: kind, tracks: tracks.map(x => ({ ...x, cues: finish(x.cues) })).filter(x => x.cues.length || x.unknown) };
-  filmDialog(); drawMenu();
+  $('filmList').hidden = false; $('filmList').title = film.name;
+  filmDialog();
 }
 const trackLang = x => toLang(x.lang) ? langName(toLang(x.lang)) : '';
 function trackFile(x, end) {
@@ -432,7 +432,8 @@ function filmDialog() {
     el('div', { class: 'acts' }, el('button', { class: 'btn', onclick: () => $('film').click() }, T.filmOther), el('button', { class: 'btn', onclick: () => d.close() }, T.close)));
   d.className = 'film';
 }
-$('filmBtn').onclick = () => $('film').click();
+$('filmBtn').onclick = $('filmGet').onclick = () => $('film').click();
+$('filmList').onclick = filmDialog;
 $('film').onchange = e => { const l = [...e.target.files]; e.target.value = ''; loadFiles(l); };
 
 async function loadFiles(list, again) {

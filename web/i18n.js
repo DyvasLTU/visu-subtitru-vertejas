@@ -7,7 +7,7 @@ f_key f_region f_folder f_model f_url f_accessId f_secret f_email limit getKey g
 manTitle man1 copy copied openSite man2 man3 next part manMissing
 needFile needLang badFile savedAs uiLoading uiFail doneAll closed noFound
 saveSrc fps pickTitle track picInfo picLang reading readDone needPair opening formats
-film filmOpen filmList filmBtn filmHint filmTitle filmReading filmNone filmRead filmPic filmUnknown filmOther filmLang download upCheck upTitle upHave upAsk upYes upLater upNone upFail upGet upInstall upReady upManual upPage upError`.split(/\s+/);
+filmGet filmList filmHint filmTitle filmReading filmNone filmRead filmPic filmUnknown filmOther filmLang download upCheck upTitle upHave upAsk upYes upLater upNone upFail upGet upInstall upReady upManual upPage upError`.split(/\s+/);
 
 const T = {
 en: `File
@@ -117,10 +117,8 @@ The text has been read. You can correct mistakes in the original column.
 Select these files together: {name}
 Opening the file…
 Supported formats
-Film
-Load a film…
+Extract subtitles from a film
 Subtitles of this film…
-Load a film
 Load a film of any format to see the subtitles inside it, save them or translate them.
 Subtitles in the film
 Looking for subtitles in the film…
@@ -252,10 +250,8 @@ Tekstas perskaitytas. Klaidas galite pataisyti originalo stulpelyje.
 Pasirinkite šiuos failus kartu: {name}
 Atidaromas failas…
 Palaikomi formatai
-Filmas
-Įkelti filmą…
+Ištraukti subtitrus iš filmo
 Šio filmo subtitrai…
-Įkelti filmą
 Įkelkite bet kokio formato filmą: pamatysite, kokie subtitrai jame yra, galėsite juos atsisiųsti arba išversti.
 Subtitrai filme
 Filme ieškoma subtitrų…
@@ -387,10 +383,8 @@ Der Text wurde gelesen. Fehler können Sie in der Spalte „Original“ korrigie
 Wählen Sie diese Dateien zusammen aus: {name}
 Datei wird geöffnet…
 Unterstützte Formate
-Film
-Film laden…
+Untertitel aus einem Film holen
 Untertitel dieses Films…
-Film laden
 Laden Sie einen Film in beliebigem Format, um seine Untertitel zu sehen, zu speichern oder zu übersetzen.
 Untertitel im Film
 Untertitel werden im Film gesucht…
@@ -522,10 +516,8 @@ Tekst odczytano. Błędy możesz poprawić w kolumnie oryginału.
 Wybierz te pliki razem: {name}
 Otwieranie pliku…
 Obsługiwane formaty
-Film
-Wczytaj film…
+Wyodrębnij napisy z filmu
 Napisy z tego filmu…
-Wczytaj film
 Wczytaj film w dowolnym formacie, aby zobaczyć zawarte w nim napisy, zapisać je lub przetłumaczyć.
 Napisy w filmie
 Szukanie napisów w filmie…
@@ -657,10 +649,8 @@ ID доступа
 Выберите эти файлы вместе: {name}
 Открытие файла…
 Поддерживаемые форматы
-Фильм
-Загрузить фильм…
+Извлечь субтитры из фильма
 Субтитры этого фильма…
-Загрузить фильм
 Загрузите фильм любого формата, чтобы увидеть субтитры внутри него, сохранить их или перевести.
 Субтитры в фильме
 Идёт поиск субтитров в фильме…
