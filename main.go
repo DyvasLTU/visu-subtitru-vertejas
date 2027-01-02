@@ -393,34 +393,11 @@ func main() {
 			conf = os.TempDir()
 		}
 	}
-	a := &App{dir: filepath.Join(conf, "SRT-Vertejas"), files: flag.Args(), quit: make(chan struct{}), last: time.Now(), byID: map[string]*Engine{}}
-	os.MkdirAll(a.dir, 0o700)
-	if b, err := os.ReadFile(filepath.Join(a.dir, "config.json")); err == nil {
-		json.Unmarshal(b, &a.cfg)
-	}
-	if a.cfg.Creds == nil {
-		a.cfg.Creds = map[string]map[string]string{}
-	}
-	if a.cfg.UI == nil {
-		a.cfg.UI = map[string]map[string]string{}
-	}
-	b, _ := web.ReadFile("web/providers.json")
-	if err := json.Unmarshal(b, &a.engines); err != nil {
-		panic(err)
-	}
-	for i := range a.engines {
-		a.byID[a.engines[i].ID] = &a.engines[i]
-	}
-	key := make([]byte, 24)
-	rand.Read(key)
-	a.token = hex.EncodeToString(key)
-	l, err := net.Listen("tcp", "127.0.0.1:0")
+	a, addr, err := serve(filepath.Join(conf, "SRT-Vertejas"), flag.Args())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	addr := "http://" + l.Addr().String() + "/?t=" + a.token
-	go (&http.Server{Handler: a.routes()}).Serve(l)
 	go cleanOld()
 	fmt.Fprintln(os.Stdout, addr)
 	if !*noWindow {
@@ -441,6 +418,37 @@ func main() {
 			return
 		}
 	}
+}
+
+// serve starts the program without a window and gives the address of its page.
+func serve(dir string, files []string) (*App, string, error) {
+	a := &App{dir: dir, files: files, quit: make(chan struct{}), last: time.Now(), byID: map[string]*Engine{}}
+	os.MkdirAll(a.dir, 0o700)
+	if b, err := os.ReadFile(filepath.Join(a.dir, "config.json")); err == nil {
+		json.Unmarshal(b, &a.cfg)
+	}
+	if a.cfg.Creds == nil {
+		a.cfg.Creds = map[string]map[string]string{}
+	}
+	if a.cfg.UI == nil {
+		a.cfg.UI = map[string]map[string]string{}
+	}
+	b, _ := web.ReadFile("web/providers.json")
+	if err := json.Unmarshal(b, &a.engines); err != nil {
+		return nil, "", err
+	}
+	for i := range a.engines {
+		a.byID[a.engines[i].ID] = &a.engines[i]
+	}
+	key := make([]byte, 24)
+	rand.Read(key)
+	a.token = hex.EncodeToString(key)
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return nil, "", err
+	}
+	go (&http.Server{Handler: a.routes()}).Serve(l)
+	return a, "http://" + l.Addr().String() + "/?t=" + a.token, nil
 }
 
 // companions adds the second DVD file when only one of .idx and .sub was given.

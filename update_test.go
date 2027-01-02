@@ -40,6 +40,7 @@ func TestPack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	os.SameFile(before, before) // Windows looks at the identity of the file only now
 	place = func() (string, error) { return target, nil }
 	if kind := packKind(); kind == "" || !strings.HasSuffix(strings.ToLower(pack), kind) {
 		t.Fatalf("this installation looks for %q", kind)

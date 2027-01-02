@@ -1,3 +1,5 @@
+//go:build !android
+
 package main
 
 import (
@@ -55,7 +57,8 @@ func installPack(pack []byte, target string) error {
 	}
 	args := []string{"dpkg", "-i", f}
 	if strings.HasSuffix(f, ".rpm") {
-		args = []string{"rpm", "-U", "--replacepkgs", f}
+		// The download was already checked against GitHub; the package itself has no signature.
+		args = []string{"rpm", "-U", "--replacepkgs", "--nosignature", f}
 	}
 	if os.Geteuid() != 0 {
 		args = append([]string{"pkexec"}, args...)

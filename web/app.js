@@ -206,6 +206,7 @@ function formats() {
   dialog(el('h2', {}, T.formats), el('dl', { class: 'formats' }, ...list.flatMap(([a, b]) => [el('dt', {}, a), el('dd', { dir: 'ltr' }, b)])), el('div', { class: 'acts' }, el('button', { class: 'btn main', onclick: () => $('dlg').close() }, T.close)));
 }
 async function quit() {
+  if (phone) return phone.quit();
   await api('quit').catch(() => {});
   document.body.replaceChildren(el('p', { class: 'bye' }, T.closed));
   window.close();
@@ -270,7 +271,7 @@ function engineDialog(e, wanted) {
       const label = e.id === 'amazon' && f === 'key' || e.id === 'papago' && f === 'key' || e.id === 'baidu' && f === 'key' ? T.f_secret : T[LABEL[f]];
       return el('div', { class: 'field' }, el('label', { htmlFor: 'f_' + f }, label), f === 'model' ? el('div', { class: 'inline' }, i, el('button', { class: 'btn', onclick: loadModels }, T.loadModels)) : i);
     }));
-    const site = md.url && m !== 'manual' ? el('button', { class: 'btn', onclick: () => api('open', { url: md.url }) }, m === 'local' ? T.getProgram : T.getKey) : null;
+    const site = md.url && m !== 'manual' ? el('button', { class: 'btn', onclick: () => visit(md.url) }, m === 'local' ? T.getProgram : T.getKey) : null;
     if (md.limit) form.append(el('p', { class: 'hint' }, `${T.limit}: ${md.limit[0].toLocaleString(ui)} / ${new Intl.NumberFormat(ui, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(md.limit[1])}`));
     if (fields.length) {
       form.append(el('div', { class: 'inline' }, site, el('button', { class: 'btn', onclick: check }, T.check)), result);
@@ -611,7 +612,7 @@ function byHand(l, r, from, signal) {
           if (miss) msg.textContent = t('manMissing', { n: miss }); else next();
         };
         const d = dialog(el('h2', {}, t('manTitle', { name })), el('p', { class: 'hint' }, [langName(l), parts.length > 1 ? t('part', { a: p + 1, b: parts.length }) : ''].filter(Boolean).join(' · ')), el('br'),
-          el('ol', { class: 'steps' }, el('li', {}, T.man1, el('div', { class: 'inline' }, copy, el('button', { class: 'btn', onclick: () => api('open', { url }) }, t('openSite', { name })))), el('li', {}, T.man2),
+          el('ol', { class: 'steps' }, el('li', {}, T.man1, el('div', { class: 'inline' }, copy, el('button', { class: 'btn', onclick: () => visit(url) }, t('openSite', { name })))), el('li', {}, T.man2),
             el('li', {}, el('label', { htmlFor: 'answer' }, T.man3), area, msg)),
           el('div', { class: 'acts' }, el('button', { class: 'btn', onclick: stop }, T.stop), el('button', { class: 'btn main', onclick: go }, T.next)));
         d.oncancel = e => { e.preventDefault(); stop(); };
@@ -630,7 +631,7 @@ function numbered(s, n) {
   }
   return got;
 }
-$('go').onclick = () => start();
+$('go').onclick = () => { start(); if (innerWidth <= 760 && doc) document.querySelector('.work').scrollIntoView({ behavior: 'smooth' }); };
 
 // ---- Results ---------------------------------------------------------------
 function drawTabs() {
@@ -727,7 +728,15 @@ new ResizeObserver(() => drawScreen()).observe($('screen'));
 const finished = () => [...results].filter(([, r]) => r.status === 'done').map(([l]) => l);
 const base = () => { const s = doc.name.replace(/\.[^.]{1,5}$/, ''), m = /^(.*)\.([a-z]{2,3}(-[A-Za-z]{2,4})?)$/.exec(s); return m && LANGS[m[2]] ? m[1] : s; };
 const fileName = l => `${base()}.${l}.srt`;
+// The Android app opens web pages and saves files through its own window.
+const phone = window.Android;
+const visit = url => phone ? phone.open(url) : api('open', { url });
 async function saveBlob(blob, name, type, ext) {
+  if (phone) {
+    const data = await new Promise(f => { const r = new FileReader(); r.onload = () => f(r.result.slice(r.result.indexOf(',') + 1)); r.readAsDataURL(blob); });
+    const saved = await new Promise(f => { window.androidSaved = f; phone.save(name, data); });
+    if (saved) toast(t('savedAs', { name: saved })); return saved;
+  }
   if (window.showSaveFilePicker) {
     try {
       const h = await showSaveFilePicker({ suggestedName: name, types: [{ accept: { [type]: [ext] } }] });
@@ -757,7 +766,7 @@ async function checkUpdate(asked) {
   update = r.version ? r : null; drawMenu();
   if (!update) { if (asked) toast(T.upNone, 5000); return; }
   if (!asked && ($('dlg').open || running)) { setTimeout(checkUpdate, 60e3, false); return; }   // busy: tell a little later
-  const close = () => $('dlg').close(), page = el('button', { class: 'btn' + (r.auto ? '' : ' main'), onclick: () => { api('open', { url: 'https://github.com/DyvasLTU/visu-subtitru-vertejas/releases' }); close(); } }, T.upPage);
+  const close = () => $('dlg').close(), page = el('button', { class: 'btn' + (r.auto ? '' : ' main'), onclick: () => { visit('https://github.com/DyvasLTU/visu-subtitru-vertejas/releases'); close(); } }, T.upPage);
   const notes = r.notes.replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
   dialog(el('h2', {}, t('upTitle', { name: r.version })), el('p', { class: 'hint' }, t('upHave', { name: st.version })), notes ? el('div', { class: 'notes', dir: 'auto' }, notes) : null, el('p', {}, r.auto ? T.upAsk : T.upManual),
     el('div', { class: 'acts' }, el('button', { class: 'btn', onclick: close }, T.upLater), r.auto ? el('button', { class: 'btn main', onclick: installUpdate }, T.upYes) : page));
@@ -780,7 +789,7 @@ async function installUpdate() {
     setTimeout(() => { document.body.replaceChildren(el('p', { class: 'bye' }, T.closed)); window.close(); }, 1200);
   } catch (x) {
     dialog(el('h2', {}, T.upCheck.replace('…', '')), el('p', {}, t('upError', { name: x.message })), el('div', { class: 'acts' }, el('button', { class: 'btn', onclick: () => $('dlg').close() }, T.close),
-      el('button', { class: 'btn main', onclick: () => api('open', { url: 'https://github.com/DyvasLTU/visu-subtitru-vertejas/releases' }) }, T.upPage)));
+      el('button', { class: 'btn main', onclick: () => visit('https://github.com/DyvasLTU/visu-subtitru-vertejas/releases') }, T.upPage)));
   }
 }
 

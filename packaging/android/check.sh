@@ -1,0 +1,35 @@
+#!/bin/bash
+# Installs the app in a running emulator, opens a film with the system's file picker, saves its subtitles.
+set -eux
+out=/tmp/phone; mkdir -p $out; cd "$(dirname "$0")"
+app=lt.dovilismalinauskas.srtvertejas
+ui() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && break; sleep 2; done; adb exec-out cat /sdcard/ui.xml; }
+shot() { adb exec-out screencap -p > "$out/$1.png"; }
+# tap TEXT: waits for something with this text on the screen and taps it
+tap() {
+  for _ in $(seq 15); do
+    xy=$(ui | python3 -c '
+import re, sys
+s = sys.stdin.read()
+for m in re.finditer(r"<node [^>]*>", s):
+    a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", m[0]))
+    if re.search(sys.argv[1], a.get("text", "") or a.get("content-desc", "")) and a.get("bounds") != "[0,0][0,0]":
+        x, y, X, Y = map(int, re.findall(r"\d+", a["bounds"])); print((x + X) // 2, (y + Y) // 2); break
+' "$1")
+    if [ -n "$xy" ]; then adb shell input tap $xy; return; fi
+    sleep 2
+  done
+  shot missing; ui > $out/missing.xml; echo "not on the screen: $1"; adb logcat -d | tail -150 > $out/log.txt; return 1
+}
+adb push test.mkv /sdcard/Download/test.mkv
+adb install "$1"
+adb shell am start -W -n $app/.MainActivity; sleep 8; shot 1-start
+tap '^Extract subtitles from a film'; sleep 3; shot 2-picker
+tap 'test.mkv'; sleep 4; shot 3-film
+tap '^Download \.srt'; sleep 3; shot 4-save
+tap '^(SAVE|Save)$'; sleep 3; shot 5-saved
+tap '^Translate$'; sleep 3; shot 6-opened
+adb shell 'cat /sdcard/Download/*.srt' | tee $out/saved.srt; grep -q 'Good morning, Anna.' $out/saved.srt
+adb shell input keyevent BACK; sleep 1; adb shell am start -n $app/.MainActivity; sleep 2; shot 7-again
+adb shell pidof $app
+adb logcat -d | grep -i "GoLog\|AndroidRuntime\|chromium" | tail -40 > $out/log.txt || true
