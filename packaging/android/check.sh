@@ -7,15 +7,20 @@ ui() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
 # tap TEXT: waits for something with this text on the screen and taps it
 tap() {
-  for _ in $(seq 15); do
-    xy=$(ui | python3 -c '
+  for _ in $(seq 20); do
+    ui > /tmp/ui.xml
+    # A slow emulator asks about its own launcher: "isn't responding. Close app / Wait".
+    if grep -q "t responding" /tmp/ui.xml; then
+      adb shell input tap $(grep -oE 'text="Wait"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -oE 'bounds.*' | grep -oE '[0-9]+' | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); sleep 3; continue
+    fi
+    xy=$(python3 -c '
 import re, sys
 s = sys.stdin.read()
 for m in re.finditer(r"<node [^>]*>", s):
     a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", m[0]))
     if re.search(sys.argv[1], a.get("text", "") or a.get("content-desc", "")) and a.get("bounds") != "[0,0][0,0]":
         x, y, X, Y = map(int, re.findall(r"\d+", a["bounds"])); print((x + X) // 2, (y + Y) // 2); break
-' "$1")
+' "$1" < /tmp/ui.xml)
     if [ -n "$xy" ]; then adb shell input tap $xy; return; fi
     sleep 2
   done
