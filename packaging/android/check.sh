@@ -26,8 +26,9 @@ trap 'set +x; python3 pictures.py $out' EXIT
 for _ in $(seq 20); do adb push test.mkv /sdcard/Download/test.mkv && break; sleep 3; done # the storage opens a little after the start
 adb shell ls /sdcard/Download/test.mkv
 adb shell content call --uri content://media --method scan_volume --arg external_primary
+adb shell settings put global hide_error_dialogs 1 # a slow emulator complains about its own launcher
 adb install "$1"
-adb shell am start -W -n $app/.MainActivity; sleep 8; shot 1-start
+adb shell am start -W -n $app/.MainActivity; sleep 10; shot 1-start
 tap '^Extract subtitles from a film'; sleep 4; shot 2-picker
 tap '^Show roots'; sleep 2; tap '^Downloads$'; sleep 2
 tap '^test.mkv$'; sleep 4; shot 3-film
