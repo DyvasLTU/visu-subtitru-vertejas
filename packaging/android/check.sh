@@ -23,7 +23,8 @@ for m in re.finditer(r"<node [^>]*>", s):
 }
 # The pictures of the screen, small, go to the log.
 trap 'set +x; python3 pictures.py $out' EXIT
-adb push test.mkv /sdcard/Download/test.mkv
+for _ in $(seq 20); do adb push test.mkv /sdcard/Download/test.mkv && break; sleep 3; done # the storage opens a little after the start
+adb shell ls /sdcard/Download/test.mkv
 adb shell content call --uri content://media --method scan_volume --arg external_primary
 adb install "$1"
 adb shell am start -W -n $app/.MainActivity; sleep 8; shot 1-start
