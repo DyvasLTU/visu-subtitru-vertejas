@@ -1,0 +1,64 @@
+Visų subtitrų vertėjas {VERSION}
+Sukūrė Dovilis Malinauskas
+
+Įdiegimas („Android“ 8 ar naujesnė):
+1. Nukopijuokite Visu-subtitru-vertejas.apk į telefoną ir atidarykite jį.
+2. Telefonas paklaus, ar leisti diegti iš šio šaltinio. Jei failą gavote iš patikimo šaltinio, leiskite.
+3. Programą rasite programų sąraše.
+
+Kaip versti:
+1. Spauskite „Pasirinkti failą“. DVD subtitrams (.idx ir .sub) pažymėkite abu failus kartu.
+   Jei subtitrai yra paveikslėliai, pasirinkite jų kalbą ir palaukite, kol programa perskaitys tekstą.
+2. Meniu „Vertėjas“ pasirinkite vertėją: nemokamai arba PRO su API raktu.
+3. Pažymėkite kalbas ir spauskite „Versti“.
+4. Spauskite „Įrašyti šią kalbą“ arba „Įrašyti visas į ZIP“.
+
+Subtitrai iš filmo:
+1. Kairėje viršuje spauskite „Ištraukti subtitrus iš filmo“ ir pasirinkite filmą.
+   Skaitomi .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg, .avi ir kiti filmai.
+2. Lange matysite visus filme esančius subtitrus. Prie norimų spauskite „Atsisiųsti“ arba „Versti“.
+   Paveikslėlių subtitrams pirmiausia parinkite, kokia kalba juose parašyta.
+Filmas niekur nesiunčiamas. Jei tekstas yra vaizdo dalis, jo išimti negalima.
+
+Naujinimai:
+Programa praneša apie naują versiją ir atidaro atsisiuntimo puslapį, bet pati neatsinaujina.
+Naują .apk įdiekite ant senosios: nustatymai išliks.
+
+Paveikslėlių skaitymas veikia šiame telefone. Anglų, lietuvių, rusų, lenkų ir vokiečių
+kalbos jau įdėtos, kitų kalbų duomenys vieną kartą atsisiunčiami iš interneto.
+Visi palaikomi formatai: meniu „Pagalba“ > „Palaikomi formatai“.
+Verčiami tekstai siunčiami pasirinktam vertėjui (išskyrus vertėjus šiame telefone).
+API raktai saugomi tik jūsų telefone
+
+
+All Subtitles Translator {VERSION}
+Created by Dovilis Malinauskas
+
+Setup (Android 8 or later):
+1. Copy Visu-subtitru-vertejas.apk to the phone and open it.
+2. The phone asks whether to allow installing from this source. If you received the file from a trusted source, allow it.
+3. The programme is in the list of apps.
+
+How to translate:
+1. Tap ‘Choose a file’. For DVD subtitles (.idx and .sub), select both files together.
+   If the subtitles are images, select their language and wait for the programme to read the text.
+2. In the ‘Translator’ menu, select a translator: free or PRO with an API key.
+3. Select the languages and click ‘Translate’.
+4. Click ‘Save this language’ or ‘Save all to ZIP’.
+
+Subtitles from a film:
+1. Click ‘Extract subtitles from a film’ at the top left and choose a film.
+   .mkv, .webm, .mp4, .m4v, .mov, .ts, .m2ts, .vob, .mpg, .avi and other films are supported.
+2. The window lists all subtitles inside the film. Click ‘Download’ or ‘Translate’ next to the ones you want.
+   For picture subtitles, first choose the language written in them.
+The film is not sent anywhere. Text that is part of the picture cannot be taken out.
+
+Updates:
+The programme tells you about a new version and opens the download page, but does not update itself.
+Install the new .apk over the old one: the settings stay.
+
+Image recognition works on this phone. English, Lithuanian, Russian, Polish and German
+languages are already included; data for other languages is downloaded from the internet once.
+All supported formats: ‘Help’ menu > ‘Supported Formats’.
+Texts to be translated are sent to the selected translator (except for translators on this phone).
+API keys are stored only on your phone

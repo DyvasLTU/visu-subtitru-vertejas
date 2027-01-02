@@ -4,6 +4,7 @@ package main
 // it downloads and installs one after the user agrees in the window.
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -106,11 +107,12 @@ func latest(ctx context.Context) (*release, error) {
 		return nil, err
 	}
 	r := &release{Version: strings.TrimPrefix(v.Tag, "v"), Notes: v.Body}
-	kind := packKind()
+	system := map[string]string{"windows": "windows", "linux": "linux", "darwin": "macos"}[runtime.GOOS]
 	for _, a := range v.Assets {
 		sum, ok := strings.CutPrefix(a.Digest, "sha256:")
-		if kind != "" && strings.HasSuffix(strings.ToLower(a.Name), kind) && ok && strings.HasPrefix(a.URL, assetPrefix) {
-			r.url, r.sum, r.Size, r.Auto = a.URL, sum, a.Size, true
+		n := strings.ToLower(a.Name)
+		if system != "" && strings.Contains(n, system) && strings.HasSuffix(n, ".zip") && ok && strings.HasPrefix(a.URL, assetPrefix) {
+			r.url, r.sum, r.Size, r.Auto = a.URL, sum, a.Size, packKind() != ""
 		}
 	}
 	return r, nil
@@ -183,6 +185,25 @@ func (u *updater) download(r *release) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
+// fromZip takes the installer, known by the end of its name, out of the downloaded ZIP.
+func fromZip(pack []byte, end string) ([]byte, error) {
+	z, err := zip.NewReader(bytes.NewReader(pack), int64(len(pack)))
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range z.File {
+		if end != "" && strings.HasSuffix(strings.ToLower(f.Name), end) {
+			r, err := f.Open()
+			if err != nil {
+				return nil, err
+			}
+			defer r.Close()
+			return io.ReadAll(io.LimitReader(r, 500<<20))
+		}
+	}
+	return nil, errors.New("the package has no program for this computer")
+}
+
 // cleanOld removes the version that the last update replaced.
 func cleanOld() {
 	p, err := place()
@@ -234,7 +255,9 @@ func (a *App) updateRoutes(post func(string, http.HandlerFunc)) {
 				u.set("install", "")
 				var p string
 				if p, err = place(); err == nil {
-					err = installPack(b, p)
+					if b, err = fromZip(b, packKind()); err == nil {
+						err = installPack(b, p)
+					}
 				}
 			}
 			if err != nil {

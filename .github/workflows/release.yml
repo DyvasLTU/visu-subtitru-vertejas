@@ -38,7 +38,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $setup = (Get-Item dist/*Windows.exe).FullName
+          $zip = (Get-Item dist/*Windows.zip).FullName; Expand-Archive $zip unpacked
+          $setup = (Get-Item unpacked/*/*.exe).FullName
           $dir = "$env:LOCALAPPDATA\Programs\Visu subtitru vertejas"; $exe = "$dir\Visu-subtitru-vertejas.exe"
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VisuSubtitruVertejas'
           function Check($ok, $what) { if (-not $ok) { throw "FAILED: $what" }; "ok: $what" }
@@ -61,7 +62,7 @@ jobs:
           Check (@(Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter 'Vis*.lnk').Count -eq 1) 'Start menu'
           Check ((Get-ItemProperty $key).DisplayVersion -eq (Get-Content VERSION).Trim()) 'listed in Windows settings'
           $p = (Visit)[-1]
-          $env:PACK = $setup; $env:TARGET = $exe; go test -count=1 -run TestPack -v . | Tee-Object t.txt
+          $env:PACK = $zip; $env:TARGET = $exe; go test -count=1 -run TestPack -v . | Tee-Object t.txt
           Check ($LASTEXITCODE -eq 0 -and (Select-String -Quiet 'PASS: TestPack' t.txt)) 'update while it runs'
           Check (Test-Path "$exe.old") 'the running one was renamed'
           Stop-Process $p -Force; Start-Sleep 1
@@ -86,13 +87,13 @@ jobs:
         run: |
           set -eux
           app="/Applications/Visu subtitru vertejas.app"
-          hdiutil attach -nobrowse -mountpoint /tmp/disk dist/*macOS.dmg
+          unzip -q dist/*macOS.zip -d /tmp/u; hdiutil attach -nobrowse -mountpoint /tmp/disk /tmp/u/*/*.dmg
           ls -la /tmp/disk; test -L /tmp/disk/Applications
           ditto "/tmp/disk/Visu subtitru vertejas.app" "$app"; hdiutil detach /tmp/disk
           codesign --verify --deep --strict "$app"
           "$app/Contents/MacOS/Visu-subtitru-vertejas" -no-window > out.txt & sleep 3
           curl -fsS -o /dev/null "$(head -1 out.txt)"
-          PACK="$(ls "$PWD"/dist/*macOS.dmg)" TARGET="$app" go test -count=1 -run TestPack -v . | tee t.txt; grep -q "PASS: TestPack" t.txt
+          PACK="$(ls "$PWD"/dist/*macOS.zip)" TARGET="$app" go test -count=1 -run TestPack -v . | tee t.txt; grep -q "PASS: TestPack" t.txt
           test -d "$app.old"; kill %1; sleep 1
           "$app/Contents/MacOS/Visu-subtitru-vertejas" -no-window > out.txt & sleep 3
           curl -fsS -o /dev/null "$(head -1 out.txt)"; test ! -e "$app.old"; codesign --verify --deep --strict "$app"
@@ -115,13 +116,14 @@ jobs:
           cd "$(dirname "$0")"; t=/usr/lib/visu-subtitru-vertejas/Visu-subtitru-vertejas
           visu-subtitru-vertejas -no-window > /tmp/out.txt & sleep 3
           curl -fsS -o /dev/null "$(head -1 /tmp/out.txt)"
-          PACK="$(ls "$PWD"/*Linux-amd64.$1)" TARGET=$t ./t.test -test.run TestPack -test.v | tee /tmp/t.txt; grep -q "PASS: TestPack" /tmp/t.txt
+          PACK="$(ls "$PWD"/*Linux.zip)" TARGET=$t ./t.test -test.run TestPack -test.v | tee /tmp/t.txt; grep -q "PASS: TestPack" /tmp/t.txt
           kill %1; test -s /usr/share/applications/visu-subtitru-vertejas.desktop
           EOF
-          sudo apt-get install -y ./dist/*Linux-amd64.deb
-          sudo bash dist/check.sh deb
+          unzip -q -j dist/*Linux.zip -d dist/linux
+          sudo apt-get install -y ./dist/linux/*-amd64.deb
+          sudo bash dist/check.sh
           sudo apt-get remove -y visu-subtitru-vertejas; test ! -e /usr/lib/visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas
-          docker run --rm -v "$PWD/dist:/d" fedora:latest bash -ec 'dnf install -y /d/*Linux-amd64.rpm; bash /d/check.sh rpm; dnf remove -y visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas'
+          docker run --rm -v "$PWD/dist:/d" fedora:latest bash -ec 'dnf install -y /d/linux/*-amd64.rpm; bash /d/check.sh; dnf remove -y visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas'
 
   android:
     runs-on: ubuntu-latest

@@ -27,12 +27,12 @@ func browsers() []string {
 
 func openURL(u string) { exec.Command("open", u).Start() }
 
-// packKind is the end of the name of the file that updates this installation.
+// packKind is the end of the name of the installer that updates this installation.
 func packKind() string {
 	if p, err := place(); err != nil || !strings.HasSuffix(p, ".app") || !writable() {
 		return ""
 	}
-	return "-macos.dmg"
+	return ".dmg"
 }
 
 // installPack puts the .app of the disk image in place of the present one, which stays as .old until the next start.

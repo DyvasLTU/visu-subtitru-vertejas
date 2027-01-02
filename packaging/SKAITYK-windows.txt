@@ -2,7 +2,7 @@ Visų subtitrų vertėjas {VERSION}
 Sukūrė Dovilis Malinauskas
 
 Įdiegimas (Windows 10 ar naujesnė):
-1. Atidarykite Visu-subtitru-vertejas-{VERSION}-Windows.exe ir sekite nurodymus.
+1. Išskleiskite ZIP ir atidarykite diegimo programą Visu-subtitru-vertejas.exe, tada sekite nurodymus.
    Programa nepasirašyta skaitmeniniu parašu, todėl „Windows“ gali parodyti įspėjimą.
    Jei failą gavote iš patikimo šaltinio: „Daugiau informacijos“, tada „Vis tiek vykdyti“.
 2. Programą rasite meniu „Pradėti“ ir darbalaukyje.
@@ -39,7 +39,7 @@ All Subtitles Translator {VERSION}
 Created by Dovilis Malinauskas
 
 Setup (Windows 10 or later):
-1. Open Visu-subtitru-vertejas-{VERSION}-Windows.exe and follow the steps.
+1. Extract the ZIP, open the setup program Visu-subtitru-vertejas.exe and follow the steps.
    The programme is not digitally signed, so Windows may display a warning.
    If you received the file from a trusted source: click ‘More info’, then ‘Run anyway’.
 2. The programme is in the Start menu and on the desktop.

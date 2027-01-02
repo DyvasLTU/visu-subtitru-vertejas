@@ -26,7 +26,7 @@ func browsers() []string {
 
 func openURL(u string) { exec.Command("xdg-open", u).Start() }
 
-// packKind is the end of the name of the file that updates this installation.
+// packKind is the end of the name of the installer that updates this installation.
 func packKind() string {
 	p, err := place()
 	if err != nil {
@@ -36,10 +36,10 @@ func packKind() string {
 		return "" // nothing can ask for the password
 	}
 	if exec.Command("dpkg-query", "-S", p).Run() == nil {
-		return "-linux-" + runtime.GOARCH + ".deb"
+		return "-" + runtime.GOARCH + ".deb"
 	}
 	if exec.Command("rpm", "-qf", p).Run() == nil {
-		return "-linux-" + runtime.GOARCH + ".rpm"
+		return "-" + runtime.GOARCH + ".rpm"
 	}
 	return ""
 }

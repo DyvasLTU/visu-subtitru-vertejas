@@ -10,7 +10,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"testing"
 )
 
@@ -26,7 +25,7 @@ func TestNewer(t *testing.T) {
 }
 
 // TestPack installs a real package over an installed program. The workflow runs it on each system:
-// PACK is the package, TARGET the installed program.
+// PACK is the ZIP, TARGET the installed program.
 func TestPack(t *testing.T) {
 	pack, target := os.Getenv("PACK"), os.Getenv("TARGET")
 	if pack == "" {
@@ -42,8 +41,8 @@ func TestPack(t *testing.T) {
 	}
 	os.SameFile(before, before) // Windows looks at the identity of the file only now
 	place = func() (string, error) { return target, nil }
-	if kind := packKind(); kind == "" || !strings.HasSuffix(strings.ToLower(pack), kind) {
-		t.Fatalf("this installation looks for %q", kind)
+	if b, err = fromZip(b, packKind()); err != nil {
+		t.Fatalf("%v: %q", err, packKind())
 	}
 	if err := installPack(b, target); err != nil {
 		t.Fatal(err)
@@ -72,12 +71,15 @@ func TestDamagedDownload(t *testing.T) {
 
 func TestLatest(t *testing.T) {
 	dir := t.TempDir()
-	target, kind := filepath.Join(dir, "x.exe"), "-Windows.exe"
+	target, kind := filepath.Join(dir, "x.exe"), ".Windows.zip"
 	if runtime.GOOS == "darwin" {
-		target, kind = filepath.Join(dir, "x.app"), "-macOS.dmg"
+		target, kind = filepath.Join(dir, "x.app"), ".macOS.zip"
 	}
 	defer func(f func() (string, error)) { place = f }(place)
 	place = func() (string, error) { return target, nil }
+	if runtime.GOOS == "linux" {
+		kind = ".Linux.zip"
+	}
 	body := ""
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if body == "" {
@@ -98,7 +100,7 @@ func TestLatest(t *testing.T) {
 	if r, err := latest(context.Background()); err != nil || r.Version != "9.1" || r.Auto != (runtime.GOOS != "linux") {
 		t.Error(r, err)
 	}
-	for _, x := range []string{fmt.Sprintf(asset, kind, `"digest":"sha256:ab",`, "https://example.com/x"), fmt.Sprintf(asset, kind, "", assetPrefix+"v9.1/x"), fmt.Sprintf(asset, "-Other.zip", `"digest":"sha256:ab",`, assetPrefix+"v9.1/x")} {
+	for _, x := range []string{fmt.Sprintf(asset, kind, `"digest":"sha256:ab",`, "https://example.com/x"), fmt.Sprintf(asset, kind, "", assetPrefix+"v9.1/x"), fmt.Sprintf(asset, ".Android.zip", `"digest":"sha256:ab",`, assetPrefix+"v9.1/x")} {
 		body = x
 		if r, _ := latest(context.Background()); r.Auto {
 			t.Error("accepted:", x)

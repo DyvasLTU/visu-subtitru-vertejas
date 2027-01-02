@@ -2,7 +2,7 @@ Visų subtitrų vertėjas {VERSION}
 Sukūrė Dovilis Malinauskas
 
 Įdiegimas:
-1. Parsisiųskite savo sistemai skirtą failą: .deb („Ubuntu“, „Debian“, „Mint“) arba .rpm („Fedora“, „openSUSE“).
+1. Išskleiskite ZIP ir pasirinkite savo sistemai skirtą failą: .deb („Ubuntu“, „Debian“, „Mint“) arba .rpm („Fedora“, „openSUSE“).
    Daugumai kompiuterių tinka amd64, ARM procesoriams – arm64.
 2. Atidarykite failą ir spauskite „Įdiegti“, arba terminale: sudo apt install ./failas.deb
 3. Programą rasite programų sąraše.
@@ -39,7 +39,7 @@ All Subtitles Translator {VERSION}
 Created by Dovilis Malinauskas
 
 Setup:
-1. Download the file for your system: .deb (Ubuntu, Debian, Mint) or .rpm (Fedora, openSUSE).
+1. Extract the ZIP and choose the file for your system: .deb (Ubuntu, Debian, Mint) or .rpm (Fedora, openSUSE).
    Most computers need amd64, ARM processors need arm64.
 2. Open the file and click ‘Install’, or in the terminal: sudo apt install ./file.deb
 3. The programme is in the list of applications.

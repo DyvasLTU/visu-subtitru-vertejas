@@ -36,12 +36,12 @@ func browsers() []string {
 
 func openURL(u string) { exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start() }
 
-// packKind is the end of the name of the file that updates this installation.
+// packKind is the end of the name of the installer that updates this installation.
 func packKind() string {
 	if !writable() {
 		return ""
 	}
-	return "-windows.exe"
+	return ".exe"
 }
 
 // installPack runs the new setup without questions. It renames the running program to .old.

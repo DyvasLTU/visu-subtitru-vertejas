@@ -34,4 +34,9 @@ out=${OUT:-dist/Visu-subtitru-vertejas-$v-Android.apk}
 "$bt/apksigner" sign --ks "$w/key.p12" --ks-type PKCS12 --ks-pass pass:android --out "$out" "$w/aligned.apk"
 rm -f "$out.idsig"
 "$bt/apksigner" verify "$out"
+if [ -z "${DEBUG:-}" ]; then
+  d="$w/Visu Subtitru Vertejas $v Android"; mkdir "$d"; cp "$out" "$d/Visu-subtitru-vertejas.apk"; cp -r packaging/licencijos "$d/"
+  sed "s/{VERSION}/$v/" packaging/SKAITYK-android.txt > "$d/SKAITYK.txt"
+  z="$PWD/dist/Visu Subtitru Vertejas $v Android.zip"; rm -f "$z"; (cd "$w" && zip -q -r "$z" "$(basename "$d")")
+fi
 ls -l "$out"
