@@ -784,6 +784,10 @@ async function installUpdate() {
       text.textContent = s.step === 'install' ? T.upInstall : t('upGet', { a: mb(s.got), b: mb(s.size) }); bar.style.width = s.got / s.size * 100 + '%';
       await new Promise(f => setTimeout(f, 250));
     }
+    if (phone) { // the phone asks once more, then closes the app and installs the new one
+      await new Promise((ok, no) => { window.androidInstall = e => e ? no(new Error(e)) : ok(); phone.install(); });
+      return $('dlg').close();
+    }
     text.textContent = T.upReady; bar.style.width = '100%';
     await api('update/restart');
     setTimeout(() => { document.body.replaceChildren(el('p', { class: 'bye' }, T.closed)); window.close(); }, 1200);

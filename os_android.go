@@ -10,14 +10,14 @@ static jstring text(JNIEnv *e, const char *c) { return (*e)->NewStringUTF(e, c);
 import "C"
 
 import (
-	"errors"
+	"os"
 	"path/filepath"
 	"unsafe"
 )
 
 // The Android app (packaging/android) loads the program as a library and shows its page.
 
-var phoneLocale string
+var phoneLocale, phoneDir string
 
 func goText(e *C.JNIEnv, s C.jstring) string {
 	c := C.chars(e, s)
@@ -28,7 +28,9 @@ func goText(e *C.JNIEnv, s C.jstring) string {
 //export Java_lt_dovilismalinauskas_srtvertejas_MainActivity_serve
 func Java_lt_dovilismalinauskas_srtvertejas_MainActivity_serve(e *C.JNIEnv, _ C.jclass, dir, locale C.jstring) C.jstring {
 	phoneLocale = goText(e, locale)
-	_, addr, err := serve(filepath.Join(goText(e, dir), "SRT-Vertejas"), nil)
+	phoneDir = goText(e, dir)
+	os.Remove(filepath.Join(phoneDir, "update.apk")) // left by the last update
+	_, addr, err := serve(filepath.Join(phoneDir, "SRT-Vertejas"), nil)
 	if err != nil {
 		addr = ""
 	}
@@ -43,7 +45,10 @@ func browsers() []string { return nil }
 
 func openURL(string) {} // the page asks the app itself
 
-// The app does not update itself; the page offers the download page instead.
-func packKind() string { return "" }
+// packKind is the end of the name of the installer that updates this installation.
+func packKind() string { return ".apk" }
 
-func installPack([]byte, string) error { return errors.New("not available") }
+// installPack leaves the new app where MainActivity gives it to the system, which asks the user once more.
+func installPack(pack []byte, _ string) error {
+	return os.WriteFile(filepath.Join(phoneDir, "update.apk"), pack, 0o600)
+}

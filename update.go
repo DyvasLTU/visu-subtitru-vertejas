@@ -107,7 +107,7 @@ func latest(ctx context.Context) (*release, error) {
 		return nil, err
 	}
 	r := &release{Version: strings.TrimPrefix(v.Tag, "v"), Notes: v.Body}
-	system := map[string]string{"windows": "windows", "linux": "linux", "darwin": "macos"}[runtime.GOOS]
+	system := map[string]string{"windows": "windows", "linux": "linux", "darwin": "macos", "android": "android"}[runtime.GOOS]
 	for _, a := range v.Assets {
 		sum, ok := strings.CutPrefix(a.Digest, "sha256:")
 		n := strings.ToLower(a.Name)

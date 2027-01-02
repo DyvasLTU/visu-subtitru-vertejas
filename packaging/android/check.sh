@@ -24,7 +24,7 @@ for m in re.finditer(r"<node [^>]*>", s):
     if [ -n "$xy" ]; then adb shell input tap $xy; return; fi
     sleep 2
   done
-  shot 9-missing; echo "not on the screen: $1"; ui | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' '; adb logcat -d | grep -i "AndroidRuntime\|chromium\|GoLog" | tail -20; return 1
+  shot 99-missing; echo "not on the screen: $1"; ui | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' '; adb logcat -d | grep -i "AndroidRuntime\|chromium\|GoLog" | tail -20; return 1
 }
 # The pictures of the screen, small, go to the log.
 trap 'set +x; python3 pictures.py $out' EXIT
@@ -45,4 +45,12 @@ adb shell 'cat /sdcard/Download/*.srt' | tee $out/saved.srt; grep -q 'Good morni
 tap '^Help$'; tap '^Check for updates'; sleep 2; shot 7-updates
 adb shell input keyevent BACK; sleep 1; adb shell am start -n $app/.MainActivity; sleep 2; shot 8-again
 adb shell pidof $app
-adb logcat -d | grep -i "GoLog\|AndroidRuntime\|chromium" | tail -40 > $out/log.txt || true
+# The update: an app that asks this computer instead of GitHub finds 9.9 and installs it after two questions.
+python3 update_server.py "$3" & sleep 2
+adb install -r "$2"; adb shell appops set $app REQUEST_INSTALL_PACKAGES allow
+adb shell am start -W -n $app/.MainActivity
+tap '^New version 9.9'; shot 9a-new; tap '^Update$'; sleep 12; shot 9b-asks
+tap '^(Update|UPDATE|Install|INSTALL)$'; sleep 15; shot 9c-after
+adb shell dumpsys package $app | grep versionName | tee /tmp/v.txt; grep -q 'versionName=9.9' /tmp/v.txt
+adb shell am start -W -n $app/.MainActivity; sleep 6; shot 9d-updated
+adb logcat -d | grep -i "GoLog\|AndroidRuntime" | tail -20 || true

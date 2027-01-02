@@ -136,7 +136,11 @@ jobs:
         env:
           ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
         run: |
+          export TESTKEY=/tmp/test.p12 ABIS=1
           DEBUG=1 OUT=/tmp/debug.apk packaging/android/build.sh
+          DEBUG=1 OUT=/tmp/old.apk LATEST=http://10.0.2.2:8899 packaging/android/build.sh
+          DEBUG=1 OUT=/tmp/new.apk LATEST=http://10.0.2.2:8899 V=9.9 packaging/android/build.sh
+          unset TESTKEY ABIS
           # Without the owner's key the draft is made without the Android app.
           if [ -n "$ANDROID_KEY" ]; then packaging/android/build.sh; else echo "::warning::ANDROID_KEY is not set"; fi
       - uses: actions/upload-artifact@v4
@@ -153,7 +157,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           pre-emulator-launch-script: python3 -m pip install --quiet --break-system-packages pillow
-          script: bash packaging/android/check.sh /tmp/debug.apk
+          script: bash packaging/android/check.sh /tmp/debug.apk /tmp/old.apk /tmp/new.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: phone-pictures, path: /tmp/phone/ }

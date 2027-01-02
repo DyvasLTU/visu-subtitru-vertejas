@@ -1,11 +1,14 @@
 package lt.dovilismalinauskas.srtvertejas;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageInstaller;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.util.Base64;
@@ -16,6 +19,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Locale;
 import org.json.JSONObject;
@@ -23,6 +29,7 @@ import org.json.JSONObject;
 /** Shows the page of the program, which runs inside the app as a library. */
 public class MainActivity extends Activity {
     private static final int PICK = 1, SAVE = 2;
+    private static final String INSTALL = "lt.dovilismalinauskas.srtvertejas.INSTALL";
     private static String address; // one server for the life of the process
     private WebView web;
     private ValueCallback<Uri[]> picked;
@@ -93,6 +100,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Gives the downloaded app to the system. It asks the user, then closes this app and installs the new one. */
+    private void install() {
+        try {
+            File apk = new File(getFilesDir(), "update.apk");
+            PackageInstaller all = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            p.setAppPackageName(getPackageName());
+            try (PackageInstaller.Session s = all.openSession(all.createSession(p))) {
+                try (InputStream i = new FileInputStream(apk); OutputStream o = s.openWrite("app", 0, apk.length())) {
+                    byte[] b = new byte[1 << 16];
+                    for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
+                    s.fsync(o);
+                }
+                Intent back = new Intent(this, MainActivity.class).setAction(INSTALL);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                s.commit(PendingIntent.getActivity(this, 0, back, flags).getIntentSender());
+            }
+        } catch (Exception e) {
+            installed(String.valueOf(e.getMessage()));
+        }
+    }
+
+    private void installed(String error) {
+        runOnUiThread(() -> web.evaluateJavascript("androidInstall(" + JSONObject.quote(error) + ")", null));
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (!INSTALL.equals(i.getAction())) return;
+        int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (ask != null) startActivity(ask);
+        } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
+            installed(""); // the user said no
+        } else if (status != PackageInstaller.STATUS_SUCCESS) {
+            installed(String.valueOf(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)));
+        }
+    }
+
     private void saved(String name) {
         saving = null;
         web.evaluateJavascript("androidSaved(" + (name == null ? "null" : JSONObject.quote(name)) + ")", null);
@@ -147,6 +194,8 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        @JavascriptInterface public void install() { new Thread(MainActivity.this::install).start(); }
 
         @JavascriptInterface public void quit() {
             runOnUiThread(() -> {

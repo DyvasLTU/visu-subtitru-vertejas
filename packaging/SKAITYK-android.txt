@@ -21,8 +21,8 @@ Subtitrai iš filmo:
 Filmas niekur nesiunčiamas. Jei tekstas yra vaizdo dalis, jo išimti negalima.
 
 Naujinimai:
-Programa praneša apie naują versiją ir atidaro atsisiuntimo puslapį, bet pati neatsinaujina.
-Naują .apk įdiekite ant senosios: nustatymai išliks.
+Paleista programa patikrina, ar yra nauja versija, ir paklausia, ar leidžiate atnaujinti.
+Tada telefonas paklaus dar kartą ir įdiegs naują versiją. Po to atidarykite programą iš naujo. Nustatymai išliks.
 
 Paveikslėlių skaitymas veikia šiame telefone. Anglų, lietuvių, rusų, lenkų ir vokiečių
 kalbos jau įdėtos, kitų kalbų duomenys vieną kartą atsisiunčiami iš interneto.
@@ -54,8 +54,8 @@ Subtitles from a film:
 The film is not sent anywhere. Text that is part of the picture cannot be taken out.
 
 Updates:
-The programme tells you about a new version and opens the download page, but does not update itself.
-Install the new .apk over the old one: the settings stay.
+When it starts, the programme checks for a new version and asks whether you allow the update.
+Then the phone asks once more and installs the new version. Open the programme again after that. The settings stay.
 
 Image recognition works on this phone. English, Lithuanian, Russian, Polish and German
 languages are already included; data for other languages is downloaded from the internet once.
