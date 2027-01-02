@@ -30,7 +30,7 @@ adb install "$1"
 adb shell am start -W -n $app/.MainActivity; sleep 8; shot 1-start
 tap '^Extract subtitles from a film'; sleep 4; shot 2-picker
 tap '^Show roots'; sleep 2; tap '^Downloads$'; sleep 2
-tap 'test.mkv'; sleep 4; shot 3-film
+tap '^test.mkv$'; sleep 4; shot 3-film
 tap '^Download \.srt'; sleep 3; shot 4-save
 tap '^(SAVE|Save)$'; sleep 3; shot 5-saved
 tap '^Translate$'; sleep 3; shot 6-opened
