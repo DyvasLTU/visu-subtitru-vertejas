@@ -7,10 +7,13 @@ on:
     branches: [main]
     paths: [VERSION]
   workflow_dispatch:
+    inputs:
+      android_only: { type: boolean, default: false, description: Only the Android app }
 permissions:
   contents: read
 jobs:
   build:
+    if: ${{ !inputs.android_only }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +53,8 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\setup.png")
+          $m = New-Object System.IO.MemoryStream; $i.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          ([Convert]::ToBase64String($m.ToArray()) -split '(.{2000})' -ne '') | ForEach-Object { "PICTURE $_" }
           Stop-Process $w -Force
           $s = Start-Process $setup -ArgumentList '/S' -Wait -PassThru; Check ($s.ExitCode -eq 0) 'setup'
           Check (Test-Path $exe) 'installed'
@@ -143,6 +148,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          pre-emulator-launch-script: python3 -m pip install --quiet --break-system-packages pillow
           script: bash packaging/android/check.sh /tmp/debug.apk
       - uses: actions/upload-artifact@v4
         if: always()

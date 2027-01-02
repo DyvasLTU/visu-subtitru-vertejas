@@ -19,12 +19,16 @@ for m in re.finditer(r"<node [^>]*>", s):
     if [ -n "$xy" ]; then adb shell input tap $xy; return; fi
     sleep 2
   done
-  shot missing; ui > $out/missing.xml; echo "not on the screen: $1"; adb logcat -d | tail -150 > $out/log.txt; return 1
+  shot 9-missing; echo "not on the screen: $1"; ui | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' '; adb logcat -d | grep -i "AndroidRuntime\|chromium\|GoLog" | tail -20; return 1
 }
+# The pictures of the screen, small, go to the log.
+trap 'set +x; python3 pictures.py $out' EXIT
 adb push test.mkv /sdcard/Download/test.mkv
+adb shell content call --uri content://media --method scan_volume --arg external_primary
 adb install "$1"
 adb shell am start -W -n $app/.MainActivity; sleep 8; shot 1-start
-tap '^Extract subtitles from a film'; sleep 3; shot 2-picker
+tap '^Extract subtitles from a film'; sleep 4; shot 2-picker
+tap '^Show roots'; sleep 2; tap '^Downloads$'; sleep 2
 tap 'test.mkv'; sleep 4; shot 3-film
 tap '^Download \.srt'; sleep 3; shot 4-save
 tap '^(SAVE|Save)$'; sleep 3; shot 5-saved
