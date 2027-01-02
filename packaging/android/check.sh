@@ -34,7 +34,9 @@ tap '^test.mkv$'; sleep 4; shot 3-film
 tap '^Download \.srt'; sleep 3; shot 4-save
 tap '^(SAVE|Save)$'; sleep 3; shot 5-saved
 tap '^Translate$'; sleep 3; shot 6-opened
-adb shell 'cat /sdcard/Download/*.srt' | tee $out/saved.srt; grep -q 'Good morning, Anna.' $out/saved.srt
-adb shell input keyevent BACK; sleep 1; adb shell am start -n $app/.MainActivity; sleep 2; shot 7-again
+adb shell 'cat /sdcard/Download/*.srt' | tee $out/saved.srt; grep -q 'Good morning, <i>Anna</i>.' $out/saved.srt
+# The internet: the answer about updates is in the next picture.
+tap '^Help$'; tap '^Check for updates'; sleep 2; shot 7-updates
+adb shell input keyevent BACK; sleep 1; adb shell am start -n $app/.MainActivity; sleep 2; shot 8-again
 adb shell pidof $app
 adb logcat -d | grep -i "GoLog\|AndroidRuntime\|chromium" | tail -40 > $out/log.txt || true
