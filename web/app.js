@@ -206,7 +206,6 @@ function formats() {
   dialog(el('h2', {}, T.formats), el('dl', { class: 'formats' }, ...list.flatMap(([a, b]) => [el('dt', {}, a), el('dd', { dir: 'ltr' }, b)])), el('div', { class: 'acts' }, el('button', { class: 'btn main', onclick: () => $('dlg').close() }, T.close)));
 }
 async function quit() {
-  if (phone) return phone.quit();
   await api('quit').catch(() => {});
   document.body.replaceChildren(el('p', { class: 'bye' }, T.closed));
   window.close();
@@ -728,15 +727,8 @@ new ResizeObserver(() => drawScreen()).observe($('screen'));
 const finished = () => [...results].filter(([, r]) => r.status === 'done').map(([l]) => l);
 const base = () => { const s = doc.name.replace(/\.[^.]{1,5}$/, ''), m = /^(.*)\.([a-z]{2,3}(-[A-Za-z]{2,4})?)$/.exec(s); return m && LANGS[m[2]] ? m[1] : s; };
 const fileName = l => `${base()}.${l}.srt`;
-// The Android app opens web pages and saves files through its own window.
-const phone = window.Android;
-const visit = url => phone ? phone.open(url) : api('open', { url });
+const visit = url => api('open', { url });
 async function saveBlob(blob, name, type, ext) {
-  if (phone) {
-    const data = await new Promise(f => { const r = new FileReader(); r.onload = () => f(r.result.slice(r.result.indexOf(',') + 1)); r.readAsDataURL(blob); });
-    const saved = await new Promise(f => { window.androidSaved = f; phone.save(name, data); });
-    if (saved) toast(t('savedAs', { name: saved })); return saved;
-  }
   if (window.showSaveFilePicker) {
     try {
       const h = await showSaveFilePicker({ suggestedName: name, types: [{ accept: { [type]: [ext] } }] });

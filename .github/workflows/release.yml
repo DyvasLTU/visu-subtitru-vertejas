@@ -1,5 +1,5 @@
 # When the number in VERSION changes, this builds the installers, installs and starts them on
-# Windows, Linux, macOS and Android, and prepares a DRAFT release.
+# Windows, Linux and macOS, and prepares a DRAFT release.
 # Users get the update only after the owner checks the draft and presses "Publish release".
 name: Nauja versija
 on:
@@ -7,13 +7,10 @@ on:
     branches: [main]
     paths: [VERSION]
   workflow_dispatch:
-    inputs:
-      android_only: { type: boolean, default: false, description: Only the Android app }
 permissions:
   contents: read
 jobs:
   build:
-    if: ${{ !inputs.android_only }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -125,41 +122,8 @@ jobs:
           sudo apt-get remove -y visu-subtitru-vertejas; test ! -e /usr/lib/visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas
           docker run --rm -v "$PWD/dist:/d" fedora:latest bash -ec 'dnf install -y /d/linux/*-amd64.rpm; bash /d/check.sh; dnf remove -y visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas'
 
-  android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with: { go-version: 1.27.x, cache: false }
-      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-34" > /dev/null
-      - name: Build
-        env:
-          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
-        run: |
-          DEBUG=1 OUT=/tmp/debug.apk packaging/android/build.sh
-          # Without the owner's key the draft is made without the Android app.
-          if [ -n "$ANDROID_KEY" ]; then packaging/android/build.sh; else echo "::warning::ANDROID_KEY is not set"; fi
-      - uses: actions/upload-artifact@v4
-        with: { name: dist-android, path: dist/, if-no-files-found: ignore }
-      - run: sudo chmod 666 /dev/kvm
-      - name: Install and start in a phone emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          cores: 4
-          ram-size: 4096M
-          disable-animations: true
-          pre-emulator-launch-script: python3 -m pip install --quiet --break-system-packages pillow
-          script: bash packaging/android/check.sh /tmp/debug.apk
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: phone-pictures, path: /tmp/phone/ }
-
   draft:
-    needs: [windows, macos, linux, android]
+    needs: [windows, macos, linux]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -168,7 +132,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: dist*, merge-multiple: true, path: dist }
+        with: { name: dist, path: dist }
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}

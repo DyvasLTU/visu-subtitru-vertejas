@@ -1,9 +1,0 @@
-<resources>
-  <string name="app">Visų subtitrų vertėjas</string>
-  <color name="dark">#FF182328</color>
-  <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-    <item name="android:windowBackground">@color/dark</item>
-    <item name="android:statusBarColor">@color/dark</item>
-    <item name="android:navigationBarColor">@color/dark</item>
-  </style>
-</resources>
