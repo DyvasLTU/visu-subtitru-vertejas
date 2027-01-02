@@ -1,0 +1,35 @@
+name: visu-subtitru-vertejas
+arch: {ARCH}
+version: "{VERSION}"
+release: "1"
+section: video
+maintainer: Dovilis Malinauskas <DyvasLTU@users.noreply.github.com>
+vendor: Dovilis Malinauskas
+homepage: https://github.com/DyvasLTU/visu-subtitru-vertejas
+description: |-
+  Visų subtitrų vertėjas
+  Išima subtitrus iš filmų, atidaro visus subtitrų formatus ir juos išverčia.
+recommends:
+  - xdg-utils
+contents:
+  - src: {SRC}/Visu-subtitru-vertejas
+    dst: /usr/lib/visu-subtitru-vertejas/Visu-subtitru-vertejas
+    file_info: {mode: 0755}
+  - src: /usr/lib/visu-subtitru-vertejas/Visu-subtitru-vertejas
+    dst: /usr/bin/visu-subtitru-vertejas
+    type: symlink
+  - src: packaging/visu-subtitru-vertejas.desktop
+    dst: /usr/share/applications/visu-subtitru-vertejas.desktop
+    file_info: {mode: 0644}
+  - src: web/icon.png
+    dst: /usr/share/icons/hicolor/256x256/apps/visu-subtitru-vertejas.png
+    file_info: {mode: 0644}
+  - src: {SRC}/SKAITYK.txt
+    dst: /usr/share/doc/visu-subtitru-vertejas/SKAITYK.txt
+    file_info: {mode: 0644}
+  - src: packaging/licencijos/Commissioner.txt
+    dst: /usr/share/doc/visu-subtitru-vertejas/Commissioner.txt
+    file_info: {mode: 0644}
+  - src: packaging/licencijos/Tesseract.txt
+    dst: /usr/share/doc/visu-subtitru-vertejas/Tesseract.txt
+    file_info: {mode: 0644}

@@ -1,8 +1,6 @@
 package main
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -12,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -26,61 +25,34 @@ func TestNewer(t *testing.T) {
 	}
 }
 
-func testPack(t *testing.T, files map[string]string) []byte {
-	var b bytes.Buffer
-	z := zip.NewWriter(&b)
-	for n, s := range files {
-		h := &zip.FileHeader{Name: n, Method: zip.Deflate}
-		h.SetMode(0o755)
-		w, err := z.CreateHeader(h)
-		if err != nil {
-			t.Fatal(err)
-		}
-		w.Write([]byte(s))
+// TestPack installs a real package over an installed program. The workflow runs it on each system:
+// PACK is the package, TARGET the installed program.
+func TestPack(t *testing.T) {
+	pack, target := os.Getenv("PACK"), os.Getenv("TARGET")
+	if pack == "" {
+		t.Skip("PACK is not set")
 	}
-	z.Close()
-	return b.Bytes()
-}
-
-func TestInstall(t *testing.T) {
-	dir := t.TempDir()
-	in := map[string]string{"linux": "Top/" + binary + "-" + runtime.GOARCH, "windows": "Top/" + binary + ".exe"}[runtime.GOOS]
-	target := filepath.Join(dir, "renamed")
-	if in == "" {
-		in, target = "Top/New.app/Contents/MacOS/x", filepath.Join(dir, "My.app")
-		os.MkdirAll(target, 0o755)
-	} else {
-		os.WriteFile(target, []byte("old"), 0o755)
-	}
-	os.WriteFile(filepath.Join(dir, "SKAITYK.txt"), []byte("old"), 0o644)
-	if err := install(testPack(t, map[string]string{in: "new", "Top/SKAITYK.txt": "new", "Top/extra.txt": "x", "Top/../../evil": "x"}), target); err != nil {
+	b, err := os.ReadFile(pack)
+	if err != nil {
 		t.Fatal(err)
 	}
-	got := target
-	if runtime.GOOS == "darwin" {
-		got = filepath.Join(target, "Contents", "MacOS", "x")
+	before, err := os.Stat(target)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(got); string(b) != "new" {
-		t.Errorf("program: %q", b)
+	place = func() (string, error) { return target, nil }
+	if kind := packKind(); kind == "" || !strings.HasSuffix(strings.ToLower(pack), kind) {
+		t.Fatalf("this installation looks for %q", kind)
 	}
-	if s, err := os.Stat(got); err != nil || runtime.GOOS != "windows" && s.Mode()&0o100 == 0 {
-		t.Error("the program cannot be started")
+	if err := installPack(b, target); err != nil {
+		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(filepath.Join(dir, "SKAITYK.txt")); runtime.GOOS != "darwin" && string(b) != "new" {
-		t.Errorf("instructions: %q", b)
+	after, err := os.Stat(target)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "extra.txt")); err == nil {
-		t.Error("a file that was not there before was added")
-	}
-	if _, err := os.Stat(filepath.Join(filepath.Dir(dir), "evil")); err == nil {
-		t.Error("a file was written outside the folder")
-	}
-	// A package for another computer must leave everything as it was.
-	if install(testPack(t, map[string]string{"Top/other": "x"}), target) == nil {
-		t.Error("a wrong package was accepted")
-	}
-	if _, err := os.Stat(got); err != nil {
-		t.Error("the program is gone")
+	if os.SameFile(before, after) {
+		t.Error("the program was not replaced")
 	}
 }
 
@@ -98,7 +70,13 @@ func TestDamagedDownload(t *testing.T) {
 }
 
 func TestLatest(t *testing.T) {
-	sys := map[string]string{"windows": "Windows", "linux": "Linux", "darwin": "macOS"}[runtime.GOOS]
+	dir := t.TempDir()
+	target, kind := filepath.Join(dir, "x.exe"), "-Windows.exe"
+	if runtime.GOOS == "darwin" {
+		target, kind = filepath.Join(dir, "x.app"), "-macOS.dmg"
+	}
+	defer func(f func() (string, error)) { place = f }(place)
+	place = func() (string, error) { return target, nil }
 	body := ""
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if body == "" {
@@ -113,12 +91,13 @@ func TestLatest(t *testing.T) {
 	if r, err := latest(context.Background()); r != nil || err != nil {
 		t.Error("no release:", r, err)
 	}
-	asset := `{"tag_name":"v9.1","assets":[{"name":"Visu.Subtitru.Vertejas.9.1.%s.zip","size":5,%s"browser_download_url":"%s"}]}`
-	body = fmt.Sprintf(asset, sys, `"digest":"sha256:ab",`, assetPrefix+"v9.1/x.zip")
-	if r, err := latest(context.Background()); err != nil || r.Version != "9.1" || r.url == "" || !r.Auto {
+	asset := `{"tag_name":"v9.1","assets":[{"name":"Visu-subtitru-vertejas-9.1%s","size":5,%s"browser_download_url":"%s"}]}`
+	body = fmt.Sprintf(asset, kind, `"digest":"sha256:ab",`, assetPrefix+"v9.1/x")
+	// On Linux a program that was not installed by a package cannot update itself.
+	if r, err := latest(context.Background()); err != nil || r.Version != "9.1" || r.Auto != (runtime.GOOS != "linux") {
 		t.Error(r, err)
 	}
-	for _, x := range []string{fmt.Sprintf(asset, sys, `"digest":"sha256:ab",`, "https://example.com/x.zip"), fmt.Sprintf(asset, sys, "", assetPrefix+"v9.1/x.zip")} {
+	for _, x := range []string{fmt.Sprintf(asset, kind, `"digest":"sha256:ab",`, "https://example.com/x"), fmt.Sprintf(asset, kind, "", assetPrefix+"v9.1/x"), fmt.Sprintf(asset, "-Other.zip", `"digest":"sha256:ab",`, assetPrefix+"v9.1/x")} {
 		body = x
 		if r, _ := latest(context.Background()); r.Auto {
 			t.Error("accepted:", x)

@@ -1,9 +1,12 @@
 Visų subtitrų vertėjas {VERSION}
 Sukūrė Dovilis Malinauskas
 
-Paleidimas:
-1. Išskleiskite visą ZIP failą.
-2. Paleiskite Visu-subtitru-vertejas.sh (arba terminale: ./Visu-subtitru-vertejas.sh).
+Įdiegimas:
+1. Parsisiųskite savo sistemai skirtą failą: .deb („Ubuntu“, „Debian“, „Mint“) arba .rpm („Fedora“, „openSUSE“).
+   Daugumai kompiuterių tinka amd64, ARM procesoriams – arm64.
+2. Atidarykite failą ir spauskite „Įdiegti“, arba terminale: sudo apt install ./failas.deb
+3. Programą rasite programų sąraše.
+Pašalinti: sudo apt remove visu-subtitru-vertejas
 
 Kaip versti:
 1. Įmeskite subtitrų failą į langą. DVD subtitrams (.idx ir .sub) pažymėkite abu failus kartu.
@@ -36,8 +39,11 @@ All Subtitles Translator {VERSION}
 Created by Dovilis Malinauskas
 
 Setup:
-1. Extract the entire ZIP file.
-2. Run Visu-subtitru-vertejas.sh (or in the terminal: ./Visu-subtitru-vertejas.sh).
+1. Download the file for your system: .deb (Ubuntu, Debian, Mint) or .rpm (Fedora, openSUSE).
+   Most computers need amd64, ARM processors need arm64.
+2. Open the file and click ‘Install’, or in the terminal: sudo apt install ./file.deb
+3. The programme is in the list of applications.
+To remove it: sudo apt remove visu-subtitru-vertejas
 
 How to translate:
 1. Drag the subtitle file into the window. For DVD subtitles (.idx and .sub), select both files together.

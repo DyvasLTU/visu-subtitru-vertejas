@@ -1,9 +1,9 @@
 Visų subtitrų vertėjas {VERSION}
 Sukūrė Dovilis Malinauskas
 
-Paleidimas (Intel ir Apple procesoriai):
-1. Išskleiskite ZIP ir perkelkite „Visu subtitru vertejas“ į „Applications“.
-2. Atidarykite programą. Ji nepasirašyta „Apple“ kūrėjo parašu, todėl pirmą kartą bus sustabdyta.
+Įdiegimas (Intel ir Apple procesoriai):
+1. Atidarykite .dmg failą ir nutempkite „Visu subtitru vertejas“ ant „Applications“.
+2. Atidarykite programą iš „Applications“. Ji nepasirašyta „Apple“ kūrėjo parašu, todėl pirmą kartą bus sustabdyta.
 3. Jei failą gavote iš patikimo šaltinio: System Settings > Privacy & Security > Open Anyway.
 
 Kaip versti:
@@ -37,8 +37,8 @@ All Subtitles Translator {VERSION}
 Created by Dovilis Malinauskas
 
 Setup (Intel and Apple processors):
-1. Unzip the file and move ‘All Subtitles Translator’ to ‘Applications’.
-2. Open the programme. As it is not signed by an Apple developer, it will be blocked the first time you run it.
+1. Open the .dmg file and drag ‘Visu subtitru vertejas’ onto ‘Applications’.
+2. Open the programme from ‘Applications’. As it is not signed by an Apple developer, it will be blocked the first time you run it.
 3. If you obtained the file from a trusted source: System Settings > Privacy & Security > Open Anyway.
 
 How to translate:

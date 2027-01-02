@@ -1,4 +1,5 @@
-# When the number in VERSION changes, this builds the program and prepares a DRAFT release.
+# When the number in VERSION changes, this builds the installers, installs and starts them on
+# Windows, Linux and macOS, and prepares a DRAFT release.
 # Users get the update only after the owner checks the draft and presses "Publish release".
 name: Nauja versija
 on:
@@ -7,25 +8,133 @@ on:
     paths: [VERSION]
   workflow_dispatch:
 permissions:
-  contents: write
-  issues: write
+  contents: read
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
-        with:
-          go-version: 1.27.x
-          cache: false
+        with: { go-version: 1.27.x, cache: false }
+      - run: brew install makensis
       - run: go vet . && go test ./...
       - run: go run ./tools/build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/, if-no-files-found: error }
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: 1.27.x, cache: false }
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - name: Install, start, update while it runs, remove
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-Item dist/*Windows.exe).FullName
+          $dir = "$env:LOCALAPPDATA\Programs\Visu subtitru vertejas"; $exe = "$dir\Visu-subtitru-vertejas.exe"
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VisuSubtitruVertejas'
+          function Check($ok, $what) { if (-not $ok) { throw "FAILED: $what" }; "ok: $what" }
+          function Visit {
+            $p = Start-Process $exe -ArgumentList '-no-window' -RedirectStandardOutput out.txt -PassThru
+            Start-Sleep 3; $u = (Get-Content out.txt | Select-Object -First 1).Trim()
+            Check ((Invoke-WebRequest $u -UseBasicParsing).StatusCode -eq 200) 'the program answers'
+            $p
+          }
+          # The first page of the setup, for a look at it.
+          $w = Start-Process $setup -PassThru; Start-Sleep 5
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\setup.png")
+          Stop-Process $w -Force
+          $s = Start-Process $setup -ArgumentList '/S' -Wait -PassThru; Check ($s.ExitCode -eq 0) 'setup'
+          Check (Test-Path $exe) 'installed'
+          Check (@(Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter 'Vis*.lnk').Count -eq 1) 'Start menu'
+          Check ((Get-ItemProperty $key).DisplayVersion -eq (Get-Content VERSION).Trim()) 'listed in Windows settings'
+          $p = (Visit)[-1]
+          $env:PACK = $setup; $env:TARGET = $exe; go test -count=1 -run TestPack -v . | Tee-Object t.txt
+          Check ($LASTEXITCODE -eq 0 -and (Select-String -Quiet 'PASS: TestPack' t.txt)) 'update while it runs'
+          Check (Test-Path "$exe.old") 'the running one was renamed'
+          Stop-Process $p -Force; Start-Sleep 1
+          $p = (Visit)[-1]; Check (-not (Test-Path "$exe.old")) 'the old one is deleted at the start'
+          Stop-Process $p -Force; Start-Sleep 1
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait; Start-Sleep 4
+          Check (-not (Test-Path $dir)) 'removed'; Check (-not (Test-Path $key)) 'not listed any more'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: setup-picture, path: setup.png }
+
+  macos:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: 1.27.x, cache: false }
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - name: Install, start, update while it runs
+        run: |
+          set -eux
+          app="/Applications/Visu subtitru vertejas.app"
+          hdiutil attach -nobrowse -mountpoint /tmp/disk dist/*macOS.dmg
+          ls -la /tmp/disk; test -L /tmp/disk/Applications
+          ditto "/tmp/disk/Visu subtitru vertejas.app" "$app"; hdiutil detach /tmp/disk
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/Visu-subtitru-vertejas" -no-window > out.txt & sleep 3
+          curl -fsS -o /dev/null "$(head -1 out.txt)"
+          PACK="$(ls "$PWD"/dist/*macOS.dmg)" TARGET="$app" go test -count=1 -run TestPack -v . | tee t.txt; grep -q "PASS: TestPack" t.txt
+          test -d "$app.old"; kill %1; sleep 1
+          "$app/Contents/MacOS/Visu-subtitru-vertejas" -no-window > out.txt & sleep 3
+          curl -fsS -o /dev/null "$(head -1 out.txt)"; test ! -e "$app.old"; codesign --verify --deep --strict "$app"
+
+  linux:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: 1.27.x, cache: false }
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - name: Install, start, update, remove (.deb on Ubuntu, .rpm on Fedora)
+        run: |
+          set -eux
+          CGO_ENABLED=0 go test -c -o dist/t.test .
+          cat > dist/check.sh <<'EOF'
+          set -eux
+          cd "$(dirname "$0")"; t=/usr/lib/visu-subtitru-vertejas/Visu-subtitru-vertejas
+          visu-subtitru-vertejas -no-window > /tmp/out.txt & sleep 3
+          curl -fsS -o /dev/null "$(head -1 /tmp/out.txt)"
+          PACK="$(ls "$PWD"/*Linux-amd64.$1)" TARGET=$t ./t.test -test.run TestPack -test.v | tee /tmp/t.txt; grep -q "PASS: TestPack" /tmp/t.txt
+          kill %1; test -s /usr/share/applications/visu-subtitru-vertejas.desktop
+          EOF
+          sudo apt-get install -y ./dist/*Linux-amd64.deb
+          sudo bash dist/check.sh deb
+          sudo apt-get remove -y visu-subtitru-vertejas; test ! -e /usr/lib/visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas
+          docker run --rm -v "$PWD/dist:/d" fedora:latest bash -ec 'dnf install -y /d/*Linux-amd64.rpm; bash /d/check.sh rpm; dnf remove -y visu-subtitru-vertejas; test ! -e /usr/bin/visu-subtitru-vertejas'
+
+  draft:
+    needs: [windows, macos, linux]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="v$(tr -d '[:space:]' < VERSION)"
-          gh release create "$v" dist/*.zip --draft --target "$GITHUB_SHA" --title "Visų subtitrų vertėjas ${v#v}" --notes-file NAUJIENOS.md
+          gh release create "$v" dist/* --draft --target "$GITHUB_SHA" --title "Visų subtitrų vertėjas ${v#v}" --notes-file NAUJIENOS.md
           # Tells the owner (GitHub also sends an email) that an update waits for a check.
           gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title "Patikrinkite naujinimą ${v#v}" --body "@$GITHUB_REPOSITORY_OWNER, paruoštas ${v#v} versijos juodraštis: https://github.com/$GITHUB_REPOSITORY/releases
 

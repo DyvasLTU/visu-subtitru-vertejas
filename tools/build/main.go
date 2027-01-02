@@ -1,23 +1,23 @@
 // Builds the packages for Windows, Linux and macOS into dist/:  go run ./tools/build
+// Needs makensis; the macOS image needs a Mac.
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"io"
 	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
-	"time"
 )
 
 const (
 	name   = "Visu-subtitru-vertejas"
 	winres = "github.com/tc-hib/go-winres@v0.3.3"
+	nfpm   = "github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2"
 )
 
 var version string
@@ -67,40 +67,6 @@ func universal(out string, parts ...string) {
 	write(out, append(head.Bytes(), body.Bytes()...), 0o755)
 }
 
-func sign(app string) {
-	if p, err := exec.LookPath("codesign"); err == nil {
-		run(nil, p, "--force", "--deep", "--sign", "-", app)
-	} else {
-		run(nil, "rcodesign", "sign", app)
-	}
-}
-
-func pack(dir, out string) {
-	f, err := os.Create(out)
-	must(err)
-	z := zip.NewWriter(f)
-	base := filepath.Dir(dir)
-	must(filepath.Walk(dir, func(p string, s os.FileInfo, err error) error {
-		must(err)
-		h, err := zip.FileInfoHeader(s)
-		must(err)
-		rel, _ := filepath.Rel(base, p)
-		h.Name, h.Method, h.Modified = filepath.ToSlash(rel), zip.Deflate, time.Now()
-		if s.IsDir() {
-			h.Name += "/"
-			h.Method = zip.Store
-		}
-		w, err := z.CreateHeader(h)
-		if err == nil && !s.IsDir() {
-			_, err = io.Copy(w, bytes.NewReader(read(p)))
-		}
-		return err
-	}))
-	must(z.Close())
-	must(f.Close())
-	fmt.Println(out)
-}
-
 func main() {
 	version = strings.TrimSpace(string(read("VERSION")))
 	work, err := os.MkdirTemp("", "build-")
@@ -108,44 +74,55 @@ func main() {
 	defer os.RemoveAll(work)
 	must(os.MkdirAll("dist", 0o755))
 
-	folder := func(system string) string {
-		d := filepath.Join(work, "Visu Subtitru Vertejas "+version+" "+system)
-		text := strings.ReplaceAll(string(read("packaging/SKAITYK-"+strings.ToLower(system)+".txt")), "{VERSION}", version)
-		if system == "Windows" {
-			text = strings.ReplaceAll(text, "\n", "\r\n")
-		}
-		write(filepath.Join(d, "SKAITYK.txt"), []byte(text), 0o644)
-		for _, l := range []string{"Commissioner.txt", "Tesseract.txt"} {
-			write(filepath.Join(d, "licencijos", l), read("packaging/licencijos/"+l), 0o644)
-		}
-		return d
+	out, err := filepath.Abs("dist")
+	must(err)
+	file := func(end string) string { return filepath.Join(out, name+"-"+version+"-"+end) }
+	fill := func(p string) string {
+		return strings.ReplaceAll(string(read(p)), "{VERSION}", version)
 	}
-	done := func(d string) { pack(d, filepath.Join("dist", filepath.Base(d)+".zip")) }
 
-	// Windows
+	// Windows: a setup program.
 	run(nil, "go", "run", winres, "simply", "--arch", "amd64", "--icon", "web/icon.png", "--manifest", "gui", "--product-version", version, "--file-version", version,
 		"--product-name", "Visų subtitrų vertėjas", "--file-description", "Visų subtitrų vertėjas", "--copyright", "Dovilis Malinauskas", "--original-filename", name+".exe")
-	d := folder("Windows")
+	d := filepath.Join(work, "windows")
 	compile("windows", "amd64", filepath.Join(d, name+".exe"))
-	done(d)
+	write(filepath.Join(d, "SKAITYK.txt"), []byte(strings.ReplaceAll(fill("packaging/SKAITYK-windows.txt"), "\n", "\r\n")), 0o644)
+	for _, l := range []string{"Commissioner.txt", "Tesseract.txt"} {
+		write(filepath.Join(d, "licencijos", l), read("packaging/licencijos/"+l), 0o644)
+	}
+	run(nil, "makensis", "-V2", "-INPUTCHARSET", "UTF8", "-DVERSION="+version, "-DSRC="+d, "-DOUT="+file("Windows.exe"), "packaging/windows.nsi")
 
-	// Linux
-	d = folder("Linux")
-	compile("linux", "amd64", filepath.Join(d, name+"-amd64"))
-	compile("linux", "arm64", filepath.Join(d, name+"-arm64"))
-	write(filepath.Join(d, name+".sh"), read("packaging/"+name+".sh"), 0o755)
-	write(filepath.Join(d, "icon.png"), read("web/icon.png"), 0o644)
-	done(d)
+	// Linux: packages for the two common families.
+	for _, arch := range []string{"amd64", "arm64"} {
+		d := filepath.Join(work, "linux-"+arch)
+		compile("linux", arch, filepath.Join(d, name))
+		write(filepath.Join(d, "SKAITYK.txt"), []byte(fill("packaging/SKAITYK-linux.txt")), 0o644)
+		conf := filepath.Join(d, "package.yaml")
+		write(conf, []byte(strings.NewReplacer("{ARCH}", arch, "{SRC}", d).Replace(fill("packaging/linux.yaml"))), 0o644)
+		for _, kind := range []string{"deb", "rpm"} {
+			run(nil, "go", "run", nfpm, "package", "-f", conf, "-p", kind, "-t", file("Linux-"+arch+"."+kind))
+		}
+	}
 
-	// macOS
-	d = folder("macOS")
+	// macOS: a disk image, from which the program is dragged to Applications.
+	d = filepath.Join(work, "macos")
 	app := filepath.Join(d, "Visu subtitru vertejas.app")
 	a, b := filepath.Join(work, "intel"), filepath.Join(work, "apple")
 	compile("darwin", "amd64", a)
 	compile("darwin", "arm64", b)
 	universal(filepath.Join(app, "Contents", "MacOS", name), a, b)
 	write(filepath.Join(app, "Contents", "Resources", "icon.icns"), read("packaging/icon.icns"), 0o644)
-	write(filepath.Join(app, "Contents", "Info.plist"), []byte(strings.ReplaceAll(string(read("packaging/Info.plist")), "{VERSION}", version)), 0o644)
-	sign(app)
-	done(d)
+	for _, l := range []string{"Commissioner.txt", "Tesseract.txt"} {
+		write(filepath.Join(app, "Contents", "Resources", "licencijos", l), read("packaging/licencijos/"+l), 0o644)
+	}
+	write(filepath.Join(app, "Contents", "Info.plist"), []byte(fill("packaging/Info.plist")), 0o644)
+	if runtime.GOOS != "darwin" {
+		fmt.Println("The macOS disk image can be made only on a Mac.")
+		return
+	}
+	run(nil, "codesign", "--force", "--deep", "--sign", "-", app)
+	run(nil, "codesign", "--verify", "--deep", "--strict", app)
+	write(filepath.Join(d, "SKAITYK.txt"), []byte(fill("packaging/SKAITYK-macos.txt")), 0o644)
+	must(os.Symlink("/Applications", filepath.Join(d, "Applications")))
+	run(nil, "hdiutil", "create", "-quiet", "-ov", "-volname", "Visų subtitrų vertėjas "+version, "-srcfolder", d, "-fs", "HFS+", "-format", "UDZO", file("macOS.dmg"))
 }

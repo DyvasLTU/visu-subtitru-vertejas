@@ -4,7 +4,6 @@ package main
 // it downloads and installs one after the user agrees in the window.
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -27,7 +26,6 @@ import (
 const (
 	repo         = "DyvasLTU/visu-subtitru-vertejas"
 	releasesPage = "https://github.com/" + repo + "/releases"
-	binary       = "Visu-subtitru-vertejas"
 )
 
 // Changed only by the tests.
@@ -108,13 +106,11 @@ func latest(ctx context.Context) (*release, error) {
 		return nil, err
 	}
 	r := &release{Version: strings.TrimPrefix(v.Tag, "v"), Notes: v.Body}
-	want := map[string]string{"windows": "windows", "linux": "linux", "darwin": "macos"}[runtime.GOOS]
+	kind := packKind()
 	for _, a := range v.Assets {
-		n := strings.ToLower(a.Name)
 		sum, ok := strings.CutPrefix(a.Digest, "sha256:")
-		if strings.Contains(n, want) && strings.HasSuffix(n, ".zip") && ok && strings.HasPrefix(a.URL, assetPrefix) {
-			r.url, r.sum, r.Size = a.URL, sum, a.Size
-			r.Auto = writable()
+		if kind != "" && strings.HasSuffix(strings.ToLower(a.Name), kind) && ok && strings.HasPrefix(a.URL, assetPrefix) {
+			r.url, r.sum, r.Size, r.Auto = a.URL, sum, a.Size, true
 		}
 	}
 	return r, nil
@@ -187,90 +183,6 @@ func (u *updater) download(r *release) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// install puts the files of the package in place of the present ones. The present program stays as .old until the next start.
-func install(pack []byte, target string) error {
-	z, err := zip.NewReader(bytes.NewReader(pack), int64(len(pack)))
-	if err != nil {
-		return err
-	}
-	dir := filepath.Dir(target)
-	tmp, err := os.MkdirTemp(dir, ".update-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(tmp)
-	app := strings.HasSuffix(target, ".app")
-	main := binary
-	switch runtime.GOOS {
-	case "windows":
-		main += ".exe"
-	case "linux":
-		main += "-" + runtime.GOARCH
-	}
-	fresh, extra := "", map[string]string{}
-	for _, f := range z.File {
-		_, name, ok := strings.Cut(f.Name, "/") // without the top folder
-		if !ok || name == "" || strings.HasSuffix(name, "/") || !filepath.IsLocal(name) {
-			continue
-		}
-		out := filepath.Join(tmp, filepath.FromSlash(name))
-		if err := unpack(f, out); err != nil {
-			return err
-		}
-		if first, _, in := strings.Cut(name, "/"); app {
-			if in && strings.HasSuffix(first, ".app") {
-				fresh = filepath.Join(tmp, first)
-			}
-		} else if name == main {
-			fresh = out
-		} else {
-			extra[out] = filepath.Join(dir, filepath.FromSlash(name))
-		}
-	}
-	if fresh == "" {
-		return errors.New("the package has no program for this computer")
-	}
-	old := target + ".old"
-	os.RemoveAll(old)
-	if err := os.Rename(target, old); err != nil {
-		return err
-	}
-	if err := os.Rename(fresh, target); err != nil {
-		os.Rename(old, target)
-		return err
-	}
-	// The instructions, licences and so on, where they were kept beside the program.
-	for from, to := range extra {
-		if s, err := os.Lstat(to); err == nil && s.Mode().IsRegular() {
-			os.Rename(from, to)
-		}
-	}
-	return nil
-}
-
-func unpack(f *zip.File, out string) error {
-	if !f.Mode().IsRegular() {
-		return nil
-	}
-	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
-		return err
-	}
-	r, err := f.Open()
-	if err != nil {
-		return err
-	}
-	defer r.Close()
-	w, err := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644|f.Mode().Perm()&0o111)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(w, io.LimitReader(r, 500<<20)); err != nil {
-		w.Close()
-		return err
-	}
-	return w.Close()
-}
-
 // cleanOld removes the version that the last update replaced.
 func cleanOld() {
 	p, err := place()
@@ -322,7 +234,7 @@ func (a *App) updateRoutes(post func(string, http.HandlerFunc)) {
 				u.set("install", "")
 				var p string
 				if p, err = place(); err == nil {
-					err = install(b, p)
+					err = installPack(b, p)
 				}
 			}
 			if err != nil {

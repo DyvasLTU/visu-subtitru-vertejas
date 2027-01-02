@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Visų subtitrų vertėjas
+Name[en]=All Subtitles Translator
+Comment=Išima subtitrus iš filmų ir juos išverčia
+Comment[en]=Extracts subtitles from films and translates them
+Exec=/usr/bin/visu-subtitru-vertejas %F
+Icon=visu-subtitru-vertejas
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=subtitrai;vertimas;srt;subtitles;translate;
