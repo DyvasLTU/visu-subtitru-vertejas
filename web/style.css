@@ -147,7 +147,7 @@ dialog textarea{height:130px;resize:vertical;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:760px){
 main{display:flex;flex-direction:column}.work{flex:none}aside{flex:none}
-#menubar{flex-wrap:wrap}#menubar>*{position:static}.pop,.pop.wide{inset-inline:8px;width:auto}
+#menubar{flex-wrap:wrap;padding:5px 4px}#menubar>*{position:static}.menu>button{padding:7px 9px}.pop,.pop.wide{inset-inline:8px;width:auto}
 .empty{position:static;padding:28px 16px}.empty .sub1:not(.small),.empty .sub2{display:none}.pick{flex-direction:column;align-self:stretch;margin:0}.pick .btn{padding:13px}
 .work:has(#show[hidden]){order:-1}.work:has(#show[hidden]) footer{display:none}
 main:has(#show[hidden]) .film-box{display:none}

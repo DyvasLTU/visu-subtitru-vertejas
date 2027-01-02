@@ -128,7 +128,6 @@ jobs:
       - name: Build
         env:
           ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           DEBUG=1 OUT=/tmp/debug.apk packaging/android/build.sh
           # Without the owner's key the draft is made without the Android app.

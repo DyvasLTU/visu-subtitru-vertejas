@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds dist/Visu-subtitru-vertejas-<version>-Android.apk. Needs the Android SDK (ANDROID_HOME), its NDK, Go and Java.
-# ANDROID_KEY is the signing key (a PKCS12 file in base64) and ANDROID_KEY_PASSWORD its password.
-# Without them, or with DEBUG=1, the app gets a throwaway key and is good only for tests.
+# ANDROID_KEY is the signing key: a PKCS12 file in base64, kept only in the repository secrets.
+# Without it, or with DEBUG=1, the app gets a throwaway key and is good only for tests.
 set -eu
 cd "$(dirname "$0")/../.."
 v=$(tr -d '[:space:]' < VERSION)
@@ -28,11 +28,10 @@ javac -nowarn -source 11 -target 11 -classpath "$sdk" -d "$w/classes" packaging/
 if [ -n "${ANDROID_KEY:-}" ] && [ -z "${DEBUG:-}" ]; then
   printf %s "$ANDROID_KEY" | base64 -d > "$w/key.p12"
 else
-  export ANDROID_KEY_PASSWORD=android
   keytool -genkeypair -keystore "$w/key.p12" -storetype PKCS12 -storepass android -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname CN=Test 2>/dev/null
 fi
 out=${OUT:-dist/Visu-subtitru-vertejas-$v-Android.apk}
-"$bt/apksigner" sign --ks "$w/key.p12" --ks-type PKCS12 --ks-pass env:ANDROID_KEY_PASSWORD --out "$out" "$w/aligned.apk"
+"$bt/apksigner" sign --ks "$w/key.p12" --ks-type PKCS12 --ks-pass pass:android --out "$out" "$w/aligned.apk"
 rm -f "$out.idsig"
 "$bt/apksigner" verify "$out"
 ls -l "$out"
